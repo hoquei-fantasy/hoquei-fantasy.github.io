@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.0.9';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.0.10';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -1320,7 +1320,7 @@ function vEquipo(){const u=me();const rank=S.parts.map((x,k)=>[x.total,k]).sort(
   <div class="mrslot"><div class="mrh">${WHI}MÍSTER</div>${mq!=null?`<button class="mrc" data-player="${mq}" style="--lc:${LVC[lvl(mq)]}">${avatar(mq,58)}<div class="nm"><b>${esc(P[mq].name)}</b><small>${stl(mq)}</small><em>Puntua sol cada jornada que surt a l’acta</em></div><div class="bv"><b>${M(price(mq))}<u>M€</u></b></div></button>`:`<button class="mrc emp" data-gomr><span class="mph">+</span><div class="nm"><b>Sense míster</b><small>Toca per fitxar-ne un al mercat</small></div></button>`}</div>
   ${editLu?`<div class="bnk" data-drop="bench"><div class="bnk-h">Banqueta <small>arrossega aquí per treure’l de la pista</small></div><div class="bnk-l">${bench.length?bench.map(q=>`<button class="bi ${landed===q?'land':''}" data-drag="${q}">${avatar(q,58)}<span>${esc(P[q].sh)}</span></button>`).join(''):'<div class="empty">Sense suplents</div>'}</div></div>`:''}
   ${legend()}
-  ${editLu?'':`<div class="bh"><span class="bh-t">${BENCHI}BANQUETA</span><span class="cc ${nOf(u)>8?'over':''}"><span class="ccl">jugadors</span><span class="ccs">jug.</span> <b>${nOf(u)}/8</b></span><span class="cc ${nGk(u)>2?'over':''}"><span class="ccl">porters</span><span class="ccs">port.</span> <b>${nGk(u)}/2</b></span><span class="cc"><span class="ccl">míster</span><span class="ccs">míst.</span> <b>${nMr(u)}/1</b></span></div>
+  ${editLu?'':`<div class="bh"><span class="bh-t">${BENCHI}BANQUETA</span><span class="ccw"><span class="cc ${nOf(u)>8?'over':''}"><span class="ccl">jugadors</span><span class="ccs">jug.</span> <b>${nOf(u)}/8</b></span><span class="cc ${nGk(u)>2?'over':''}"><span class="ccl">porters</span><span class="ccs">port.</span> <b>${nGk(u)}/2</b></span><span class="cc"><span class="ccl">míster</span><span class="ccs">míst.</span> <b>${nMr(u)}/1</b></span></span></div>
 
   <div class="bl">${bench.length?bench.map(q=>bcard(q)).join(''):'<div class="card"><div class="empty">Sense suplents. Fitxa al mercat o obre un sobre.</div></div>'}</div>`}
   ${(()=>{const lu_=starters(u);const vt=lu_.reduce((a,q)=>a+price(q),0),vb=sqVal(u)-vt;return`<div class="pval"><div><small>Valor de la plantilla</small><b>${M(sqVal(u))}<u>M€</u></b></div><div class="pv2"><span>Titulars <b>${M(vt)}</b></span><span>Banqueta <b>${M(vb)}</b></span></div></div>`})()}
@@ -3291,7 +3291,7 @@ svg.troph .hf-logo.tr-lg{width:34px!important;height:34px!important;color:#0A1A2
 html[data-perf="red"] .pufx *,html[data-perf="red"] .jx-c,html[data-perf="red"] .ib.bell svg{animation:none!important}
 @media (prefers-reduced-motion:reduce){.pufx *,.ib.bell svg{animation:none!important}}
 </style>
-<style>.fcr{display:grid;gap:3px;margin:4px 0 10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#0E5D8C55,#112638);border:1px solid #54B8EE66}.fcr b{font:italic 800 20px 'Barlow Condensed',sans-serif;color:#FFD500}.fcr small{font:500 12.5px Inter,sans-serif;color:#C9DCEB}</style>
+<style>.fcr{display:grid;gap:3px;margin:4px 0 10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#0E5D8C55,#112638);border:1px solid #54B8EE66}.fcr b{font:italic 800 20px 'Barlow Condensed',sans-serif;color:#FFD500}.fcr small{font:500 12.5px Inter,sans-serif;color:#C9DCEB}.bh{flex-wrap:wrap;row-gap:8px}.bh .bh-t{flex:1 0 100%;min-width:auto;overflow:visible}.ccw{display:flex;gap:6px;flex-wrap:wrap}.bh .cc{flex:none}</style>
 <script>
 (function(){if(!("serviceWorker"in navigator)||location.protocol==="file:")return;
  var shown=false;
