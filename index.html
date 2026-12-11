@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.0.5';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.0.6';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -922,7 +922,7 @@ function bidList(k,pid,amt){const l=S.list.find(l=>l.pid===pid);if(!l||S.phase==
   const old=l.bids.find(b=>b.k===k);const avail=free(k)+(old?old.amt:0);if(amt>avail+1e-9)return'No tens prou caixa.';if(old)old.amt=amt;else l.bids.push({k,amt,t:Date.now()+rnd()});return''}
 const SBN={of:'jugador',gk:'porter',mr:'míster'};
 const sbRoom=(u,ty)=>ty==='mr'?nMr(u)<1:ty==='gk'?nGk(u)<2:nOf(u)<8;
-function sobreTiers(k,ty='of'){const u=S.parts[k];const ps={of:0,gk:1,mr:2}[ty];const fr=P.filter(p=>POS(p)===ps&&own(p.id)==null&&!inLot(p.id)&&S.pj[p.id]>0&&(p.mr||teamCount(u,p.t)<R.maxTeam)).map(p=>p.id);
+function sobreTiers(k,ty='of'){const u=S.parts[k];const ps={of:0,gk:1,mr:2}[ty];const fr=P.filter(p=>POS(p)===ps&&own(p.id)==null&&!inLot(p.id)&&!S.bids.some(b=>b.pid===p.id)&&S.pj[p.id]>0&&(p.mr||teamCount(u,p.t)<R.maxTeam)).map(p=>p.id);
   return[0,1,2,3].map(l=>fr.filter(q=>lvl(q)===l))}
 const sobresUsed=(u,ty='of')=>{const x=u.sobreN&&u.sobreN[S.j];return x&&typeof x==='object'?(x[ty]||0):0};
 function openSobre(k,ty='of'){const u=S.parts[k];const cost=R.sobreP[ty];if(sobresUsed(u,ty)>=3)return[`Ja has obert els 3 sobres de ${SBN[ty]} d’aquesta jornada.`];if(!sbRoom(u,ty))return[ty==='mr'?'Ja tens míster.':ty==='gk'?'Ja tens 2 porters.':'Ja tens 8 jugadors.'];
