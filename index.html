@@ -172,7 +172,7 @@ button:active{transform:scale(.97);transition:transform 90ms ease-out}
 .ghost{position:fixed;left:0;top:0;z-index:200;pointer-events:none;transition:none;filter:drop-shadow(0 14px 18px #000b)}
 .ghost>.pk{transform:scale(1.14) rotate(-5deg)}
 .bnk{margin-top:10px;border-radius:14px;border:2px dashed #2B6A96;background:linear-gradient(135deg,#112638,#193C56);padding:10px 10px 12px;transition:border-color .15s,background .15s;animation:sbIn .3s ease-out}
-.bnk-h{display:flex;justify-content:space-between;align-items:baseline;font:italic 800 18px 'Barlow Condensed',sans-serif;color:#F2F6FA;margin:0 2px 8px}
+.bnk-h{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;align-items:baseline;line-height:1.1;font:italic 800 18px 'Barlow Condensed',sans-serif;color:#F2F6FA;margin:0 2px 8px}
 .bnk-h small{font:500 11.5px Inter,sans-serif;color:#A9BDCE}
 .bnk-l{display:flex;flex-wrap:wrap;gap:10px 8px}
 .bi{display:grid;justify-items:center;gap:4px;width:74px;min-height:44px;touch-action:none;cursor:grab;background:none;border:none;color:#F2F6FA;font:600 11.5px Inter,sans-serif}
@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.0.8';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.0.9';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -2281,7 +2281,7 @@ function evChamp(){const ord=S.parts.map((u,k)=>({u,k})).sort((a,b)=>b.u.total-a
 
 /* ---------- utilitats visuals ---------- */
 function avAt(pid,lv,size){const o=S.lv[pid];S.lv[pid]=lv;const h=avatar(pid,size);S.lv[pid]=o;return h}
-const crS=(c,sz)=>c?crestSVG(c,sz):`<div class="bnk" style="width:${sz}px;height:${Math.round(sz*1.1)}px">${LOGO()}<small>BANCA</small></div>`;
+const crS=(c,sz)=>c?crestSVG(c,sz):`<div class="bnkc" style="width:${sz}px;height:${Math.round(sz*1.1)}px">${LOGO()}<small>BANCA</small></div>`;
 const LVM=['BRONZE','PLATA','OR','DIAMANT'];
 function trophySVG(kind='week',sz=120){const id='tr'+(++_cid);const g=`<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".35" stop-color="#FFD500"/><stop offset=".65" stop-color="#C98A06"/><stop offset="1" stop-color="#FFE45C"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#9FB3C8"/><stop offset="1" stop-color="#E6EEF6"/></linearGradient>`;
   if(kind==='week')return`<svg class="troph" width="${sz}" height="${sz*1.2}" viewBox="0 0 100 120" aria-hidden="true"><defs>${g}</defs><path d="M30 14h40l-4 30c-1.5 11-8 17-16 17s-14.5-6-16-17z" fill="url(#${id}g)" stroke="#7a5200" stroke-width="1.5"/><path d="M30 20H18l3 12c1.5 5 5 8 10 8M70 20h12l-3 12c-1.5 5-5 8-10 8" fill="none" stroke="url(#${id}g)" stroke-width="4.5" stroke-linejoin="round"/><path d="M38 22 44 40M62 22l-6 18" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M45 61h10l3 16H42z" fill="url(#${id}g)"/><path d="M33 77h34l4 9H29z" fill="url(#${id}s)"/><path d="M26 86h48v12H26z" fill="#0A1A28" stroke="url(#${id}g)" stroke-width="2"/><text x="50" y="95.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="8.5" fill="#FFD500">REI DE LA JORNADA</text><circle cx="50" cy="33" r="6.5" fill="#0A1A28" opacity=".85"/><path d="M50 28.5l1.4 2.9 3.2.4-2.3 2.2.6 3.1L50 35.6l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#FFD500"/></svg>`;
@@ -3220,7 +3220,7 @@ html[data-perf="bal"] .pk.L3.live,html[data-glow="0"] .pk.L3.live{animation:none
 .jx-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.jx-grid>div{padding:8px 10px;border-radius:10px;background:#0A1A28cc;border:1px solid #29455D;min-width:0}
 .jx-grid small{display:block;font:600 10.5px Inter,sans-serif;color:#A9BDCE}.jx-grid b{display:block;font:700 13px Inter,sans-serif;color:#F2F6FA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jx-bdg{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.jx-bdg span{font:700 11px Inter,sans-serif;color:#0A1A28;background:#FFD500;border-radius:7px;padding:3px 8px}
-.bnk{display:grid;place-items:center;align-content:center;border-radius:12px;background:#112638;border:2px solid #6F87A2;color:#F2F6FA;padding:6px}.bnk .hf-logo{width:60%!important;height:auto!important}.bnk small{font:800 9px Inter,sans-serif;letter-spacing:1px;color:#A9BDCE}
+.bnkc{display:grid;place-items:center;align-content:center;border-radius:12px;background:#112638;border:2px solid #6F87A2;color:#F2F6FA;padding:6px}.bnkc .hf-logo{width:60%!important;height:auto!important}.bnkc small{font:800 9px Inter,sans-serif;letter-spacing:1px;color:#A9BDCE}
 svg.troph .hf-logo.tr-lg{width:34px!important;height:34px!important;color:#0A1A28!important}
 /* fitxatge i clàusula */
 .fx-wrap,.fx-fin,.cl-w,.lv-w{position:relative;display:grid;place-items:center;width:100%;max-width:380px;min-height:300px}
