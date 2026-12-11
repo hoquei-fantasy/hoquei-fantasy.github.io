@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.0.3';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.0.4';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -933,7 +933,7 @@ function openSobre(k,ty='of'){const u=S.parts[k];const cost=R.sobreP[ty];if(sobr
 
 /* ---------- betting ---------- */
 function markets(f,st){const[lh,la]=lams(f.h,f.a,st);const mx=matrix(lh,la);const sum=fn=>{let s=0;for(let i=0;i<mx.length;i++)for(let j=0;j<mx.length;j++)if(fn(i,j))s+=mx[i][j];return s};
-  const out=[];const add=(g,key,label,p)=>{const o=1/(p*(1+R.margin));if(o<=R.oddsCap&&o>=1.02)out.push({g,key,label,p,odds:Math.round(o*100)/100})};
+  const out=[];const add=(g,key,label,p)=>{let o=1/(Math.max(p,1e-6)*(1+R.margin));if(g==='1X2')o=Math.min(R.oddsCap,Math.max(1.02,o));if(o<=R.oddsCap&&o>=1.02)out.push({g,key,label,p,odds:Math.round(o*100)/100})};
   const w=sum((i,j)=>i>j),d=sum((i,j)=>i===j),l=1-w-d;add('1X2','1',T[f.h],w);add('1X2','X','Empat',d);add('1X2','2',T[f.a],l);
   add('Doble oportunitat','1X',T[f.h]+' o empat',w+d);add('Doble oportunitat','X2',T[f.a]+' o empat',l+d);
   const L=Math.round(lh+la)-.5;add('Gols del partit','O:'+L,'Més de '+M(L).replace(',0',''),sum((i,j)=>i+j>L));add('Gols del partit','U:'+L,'Menys de '+M(L).replace(',0',''),sum((i,j)=>i+j<L));
