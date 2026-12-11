@@ -33,7 +33,7 @@ button{cursor:pointer;border:0;background:none}
 .h{font-family:'Barlow Condensed',Inter,sans-serif;letter-spacing:.2px}
 .mut{color:var(--mut)} .up{color:var(--up)} .down{color:var(--down)} .yel{color:var(--yel)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.pr .eur{font-size:.68em;font-weight:700;opacity:.7;margin-left:2px}</style>
 </head>
 <body>
 <style>
@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.0.4';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.0.5';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -1303,7 +1303,7 @@ function after(){sbAfter();document.querySelectorAll('[data-fig]').forEach(drawF
 function avatar(pid,size=38,extra='',live=false){const p=P[pid];const l=lvl(pid);const plays=byeOf(S.j)!==p.t;return`<div class="pk L${l} ${p.gk?'g':p.mr?'m':''} ${live?'live':''}" data-pk="${pid}" style="--s:${size}px;${extra}" title="${T[p.t]} · nivell ${LVN[l].toLowerCase()}"><div class="pk-e"><div class="pk-f"><div class="pk-p">${crest(p.t)}</div>${live&&l===3?'<span class="sw"></span>':''}</div></div>${live&&l===3?'<span class="gl"></span>':''}${plays?'<span class="pk-dot"></span>':''}${shB(pid)}</div>`}
 function trend(pid){const h=S.ph[pid];if(h.length<2)return'';const d=price(pid)-h.at(-2);if(Math.abs(d)<.05)return'<small class="mut">=</small>';return`<small class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${M(Math.abs(d))}</small>`}
 function prowD(pid,right){const p=P[pid];const bye=byeOf(S.j)===p.t;return`<div class="row"><button style="display:flex;align-items:center;gap:10px;flex:1;text-align:left;min-width:0" data-player="${pid}">${avatar(pid)}<div class="nm"><b>${esc(p.name)}${bye?'<span class="tag">Descansa</span>':''}</b><small>${stl(pid)}</small></div></button>${right}</div>`}
-function prow(pid,right){const p=P[pid];const bye=byeOf(S.j)===p.t;return`<button class="row" style="width:100%;text-align:left" data-player="${pid}">${avatar(pid)}<div class="nm"><b>${esc(p.name)}${bye?'<span class="tag">Descansa</span>':''}</b><small>${stl(pid)}</small></div>${right??`<div class="pr">${M(price(pid))}<small>${trend(pid)}</small></div>`}</button>`}
+function prow(pid,right){const p=P[pid];const bye=byeOf(S.j)===p.t;return`<button class="row" style="width:100%;text-align:left" data-player="${pid}">${avatar(pid)}<div class="nm"><b>${esc(p.name)}${bye?'<span class="tag">Descansa</span>':''}</b><small>${stl(pid)}</small></div>${right??`<div class="pr">${M(price(pid))}<span class="eur">M€</span><small>${trend(pid)}</small></div>`}</button>`}
 
 /* ---------- Equipo ---------- */
 function vEquipo(){const u=me();const rank=S.parts.map((x,k)=>[x.total,k]).sort((a,b)=>b[0]-a[0]).findIndex(x=>x[1]===S.me)+1;const lu=u.lu;const bye=byeOf(S.j);
@@ -1547,8 +1547,8 @@ function mFiltered(){if(!SORTN[mf.sort])mf.sort='price';let list=mSrc==='club'?(
   const dv=q=>{const h=S.ph[q]||[];return h.length>=2?price(q)-h.at(-2):0};
   const f={price:(a,b)=>price(b.id)-price(a.id),avg:(a,b)=>avg(b.id)-avg(a.id),pts:(a,b)=>S.pts[b.id]-S.pts[a.id],var:(a,b)=>dv(b.id)-dv(a.id),pj:(a,b)=>S.pj[b.id]-S.pj[a.id],lvl:(a,b)=>lvl(b.id)-lvl(a.id)||price(b.id)-price(a.id)}[mf.sort]||((a,b)=>price(b.id)-price(a.id));
   return list.sort(f)}
-function clubRow(pid){const l=S.list.find(x=>x.pid===pid);return prow(pid,`<div class="pr">${M(l.min)}<small>${l.seller===S.me?'<span class="yel">el teu</span>':esc(S.parts[l.seller].name)} · ${l.bids.length} puja${l.bids.length===1?'':'s'}${scoutMax()&&l.bids.length?' · màx '+M(Math.max(...l.bids.map(b=>b.amt))):''}</small></div>`)}
-function mList(){const list=mFiltered();const row=p=>mSrc==='club'?clubRow(p.id):prow(p.id,scout()?`<div class="pr">${M(price(p.id))}<small class="yel">${S.bids.filter(b=>b.pid===p.id).length} puges${scoutMax()&&S.bids.some(b=>b.pid===p.id)?' · màx '+M(Math.max(...S.bids.filter(b=>b.pid===p.id).map(b=>b.amt))):''}</small></div>`:undefined);
+function clubRow(pid){const l=S.list.find(x=>x.pid===pid);return prow(pid,`<div class="pr">${M(l.min)}<span class="eur">M€</span><small>${l.seller===S.me?'<span class="yel">el teu</span>':esc(S.parts[l.seller].name)} · ${l.bids.length} puja${l.bids.length===1?'':'s'}${scoutMax()&&l.bids.length?' · màx '+M(Math.max(...l.bids.map(b=>b.amt))):''}</small></div>`)}
+function mList(){const list=mFiltered();const row=p=>mSrc==='club'?clubRow(p.id):prow(p.id,scout()?`<div class="pr">${M(price(p.id))}<span class="eur">M€</span><small class="yel">${S.bids.filter(b=>b.pid===p.id).length} puges${scoutMax()&&S.bids.some(b=>b.pid===p.id)?' · màx '+M(Math.max(...S.bids.filter(b=>b.pid===p.id).map(b=>b.amt))):''}</small></div>`:undefined);
   const html=[[0,'JUGADORS'],[1,'PORTERS'],[2,'MÍSTERS']].map(([ps,lab])=>{const g=list.filter(p=>POS(p)===ps);if(!g.length)return'';return`<div class="mgrp"><div class="mgh"><span>${lab}</span><small>${g.length}</small></div><div class="card">${g.slice(0,mfN).map(row).join('')}${g.length>mfN?`<button class="more2" data-mmore>Mostrar més (${g.length-mfN})</button>`:''}</div></div>`}).join('');
   return{n:list.length,html:html||`<div class="card">${ems(mSrc==='club'&&S.phase!=='bloqueo'&&!S.list.length?'tag':'search',S.phase==='bloqueo'?'Mercat tancat':mSrc==='club'&&!S.list.length?'Ningú ven ara mateix':'Cap jugador trobat',S.phase==='bloqueo'?'Torna dilluns a les 10:00.':mSrc==='club'&&!S.list.length?'Els jugadors que posin en venda els participants surten aquí 24 hores.':'Prova amb un altre nom o treu algun filtre.',mfCount()||mf.q?'<button class="btn" data-mfclear>Netejar filtres</button>':'')}</div>`}}
 function mfCount(){return(mf.pos!=='all')+(mf.team!=='all')+(mf.lv!=null&&mf.lv!=='all')}
