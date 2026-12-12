@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.0.11';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.1.0';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -968,7 +968,9 @@ function playJ(j){const st=strength();const fx=fixtures(j);const stats={};const 
       const dg=gf-ga;for(const q of BYT[t].filter(q=>P[q].mr)){if(r.acta?rnd()<P[q].app:P[q].app>=.5){if(r.acta)r.played[q]=1;stats[q]={pts:rp+(dg>=5?3:dg<=-5?-3:0),g:0,y:0,b:0,r:0,est:!r.acta,t,conc:null,mr:1}}}}
     res.push(r)}
   return{res,stats}}
-function closeJornada(){const j=S.j;const{res,stats}=playJ(j);
+function LIVE(){return SHARED&&S&&S.live&&S.live.j===S.j&&S.phase==='bloqueo'?S.live:null}
+function liveScore(u){const L=LIVE();if(!L)return null;const st=L.st||{};const pv=q=>(st[q]||{}).pts||0;const it=u.items||{};const mult=it.cap3&&it.cap3.j===S.j?3:2;let s=0;for(const q of starters(u)){s+=q===u.cap?pv(q)*mult:pv(q)}const mq=mrOf(u);if(mq!=null)s+=pv(mq);return s}
+function closeJornada(){const j=S.j;const LV=SHARED&&S.live&&S.live.j===j&&S.live.fin?S.live:null;const{res,stats}=LV?{res:LV.res,stats:LV.st}:playJ(j);
   res.forEach(r=>{if(!r.post)S.res.push({j,h:r.h,a:r.a,x:r.x,y:r.y,acta:r.acta,goals:r.goals,played:r.played,blue:r.blue});else S.res.push({j,h:r.h,a:r.a,post:true})});
   for(const q in stats){S.pts[q]+=stats[q].pts;S.pj[q]+=1;S.seen[q]=j}
   S.stats[j]=stats;
@@ -1307,7 +1309,7 @@ function prow(pid,right){const p=P[pid];const bye=byeOf(S.j)===p.t;return`<butto
 
 /* ---------- Equipo ---------- */
 function vEquipo(){const u=me();const rank=S.parts.map((x,k)=>[x.total,k]).sort((a,b)=>b[0]-a[0]).findIndex(x=>x[1]===S.me)+1;const lu=u.lu;const bye=byeOf(S.j);
-  const last=S.stats[S.j-1]||{};const lock=S.phase==='bloqueo';
+  const last=LIVE()?LIVE().st:(S.stats[S.j-1]||{});const lock=S.phase==='bloqueo';
   const slot=(pid,x,y,i,n)=>{if(pid==null)return`<div class="slot ${landed==='s'+i?'land':''}" data-drop="${i}" style="left:${x}%;top:${y}%;--i:${n}"><button data-slot="${i}" ${lock?'disabled':''}><div class="chip empty">+</div></button><div class="lb">${i==='gk'?'Porter':'Jugador'}</div></div>`;
     const p=P[pid];const w=p.t===bye?'<span class="wn">DESCANSA</span>':'';const lp=last[pid];
     return`<div class="slot ${landed===pid?'land':''} ${swapA&&swapA.in===pid?'okr':''}" data-slot="${pid}" data-drop="${i}" style="left:${x}%;top:${y}%;--i:${n}"><button data-player="${pid}" data-drag="${pid}"><div class="chipw">${avatar(pid,84,'',true)}${capBadges(u,pid)}${S.j>10&&u.lastLu?`<span class="pp">${lp?lp.pts*(u.lastLu.cap===pid?(u.lastLu.mult||2):1):0}</span>`:''}</div></button><div class="lb" style="--lc:${LVC[lvl(pid)]}">${esc(p.name)}</div>${w}</div>`};
@@ -1325,7 +1327,7 @@ function vEquipo(){const u=me();const rank=S.parts.map((x,k)=>[x.total,k]).sort(
   <div class="bl">${bench.length?bench.map(q=>bcard(q)).join(''):'<div class="card"><div class="empty">Sense suplents. Fitxa al mercat o obre un sobre.</div></div>'}</div>`}
   ${(()=>{const lu_=starters(u);const vt=lu_.reduce((a,q)=>a+price(q),0),vb=sqVal(u)-vt;return`<div class="pval"><div><small>Valor de la plantilla</small><b>${M(sqVal(u))}<u>M€</u></b></div><div class="pv2"><span>Titulars <b>${M(vt)}</b></span><span>Banqueta <b>${M(vb)}</b></span></div></div>`})()}
   ${u.shield&&now()<u.shield.until?`<p class="note">Blindat: ${esc(P[u.shield.pid].name)} fins dilluns de la J${Math.round(u.shield.until/7)}.</p>`:''}
-  <div class="sec">Propera jornada <small>J${S.j}</small></div><div class="card">${fixtures(S.j).map(f=>`<div class="res"><span>${T[f.h]}</span><span class="sc">vs</span><span>${T[f.a]}</span></div>`).join('')}<p class="note">Descansa: ${T[bye]}</p></div></div>`}
+  ${LIVE()?`<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px"><div><small class="mut">J${S.j} en joc · provisional</small><div style="font-size:1.5em;font-weight:800">${liveScore(u)} pts</div></div><small class="mut" style="text-align:right">Es sumen dilluns<br>a les 10:00</small></div>`:''}<div class="sec">Propera jornada <small>J${S.j}</small></div><div class="card">${fixtures(S.j).map(f=>`<div class="res"><span>${T[f.h]}</span><span class="sc">vs</span><span>${T[f.a]}</span></div>`).join('')}<p class="note">Descansa: ${T[bye]}</p></div></div>`}
 function slotSheet(i){const u=me();const lock=S.phase==='bloqueo';const cur=i==='gk'?u.lu.gk:u.lu.of[i];const gk=i==='gk';
   const cands=sqIds(u).filter(q=>(gk?P[q].gk:isOf(P[q]))&&q!==cur&&!(gk?false:u.lu.of.includes(q)));
   sheet(`<div class="sh-h"><h2>${gk?'Porter':'Jugador'}</h2><button class="ib x" data-close>✕</button></div>
@@ -1509,7 +1511,7 @@ function vLiga(){if(sub.liga==='jug')sub.liga='hjug';const s=sub.liga;const HQ=[
     const anim=S.ligaSeenJ!==S.j&&prevO;const leadCh=anim&&prevO[0]!==ord[0].k;S.ligaSeenJ=S.j;
     const podi=ord.slice(0,3);const pd=(o,cls,i)=>o?`<button class="${cls}" data-part="${o.k}">${i===0?ic('trophy','tro',2):''}<span class="pcr">${pav(o.k,i===0?52:42)}</span><span class="nm3">${esc(o.u.name)}</span><div class="blk"><i>${i+1}</i><b>${o.u.total} pts</b></div></button>`:'<span></span>';
     const myI=ord.findIndex(o=>o.k===S.me);
-    body=`<div class="pod ${leadCh?'lead':''}">${pd(podi[1],'p2',1)}${pd(podi[0],'p1',0)}${pd(podi[2],'p3',2)}</div>
+    const L=LIVE();const lvc=L?`<div class="sec">J${S.j} en joc <small>provisional · es suma dilluns</small></div><div class="card">${S.parts.map((u,k)=>({u,k,s:liveScore(u)})).sort((a,b)=>b.s-a.s).map((o,i)=>`<div class="row"><div class="nm"><b>${i+1}. ${esc(o.u.name)}${o.k===S.me?' <em class="tu">TU</em>':''}</b></div><div class="pr">${o.s} pts</div></div>`).join('')}</div>`:'';body=lvc+`<div class="pod ${leadCh?'lead':''}">${pd(podi[1],'p2',1)}${pd(podi[0],'p1',0)}${pd(podi[2],'p3',2)}</div>
     <div class="lt" id="ltab"><div class="lt-h"><span>#</span><span>Participant</span><span>Últ.</span><span>Guany.</span><span>Pts</span></div>${ord.map((o,i)=>{const pr=pRank(o.k);const dv=pr==null?null:pr-(i+1);
       const vr=dv==null?'':dv>0?`<i class="vr up">▲${dv}</i>`:dv<0?`<i class="vr dn">▼${-dv}</i>`:'<i class="vr eq">=</i>';
       const gap=o.k===S.me&&i>0?`<span class="lt-gap"> · a ${ord[i-1].u.total-o.u.total} pts del ${NUMSUF(i)}</span>`:'';
@@ -1524,7 +1526,7 @@ function vLiga(){if(sub.liga==='jug')sub.liga='hjug';const s=sub.liga;const HQ=[
   if(s==='result'){const js=Object.keys(S.chron).map(Number).sort((a,b)=>b-a);body=js.length?js.map(j=>{const sc=S.parts.map((u,k)=>[u.hist[j-11],k]).sort((a,b)=>b[0]-a[0]);return`<div class="sec">Jornada ${j}</div><div class="card">${sc.map(([v,k],i)=>`<div class="row"><span class="h" style="width:22px">${i+1}</span><div class="nm"><b>${esc(S.parts[k].name)}</b></div><div class="pr">${v}</div></div>`).join('')}</div>`}).join(''):ems('board','Sense jornades publicades','Quan es publiqui la primera jornada apareixeran aquí els resultats.')}
   if(s==='reales'){const tb=realTable();body=`<table class="tbl rt" style="margin-top:10px"><tr><th>#</th><th>Equip</th><th>PJ</th><th>DG</th><th>Pts</th></tr>${tb.map((t,i)=>`<tr ${t.t===HORTA?'class="me"':''}><td>${i+1}</td><td><span class="c">${crest(t.t)}</span>${T[t.t]}</td><td>${t.pj}</td><td>${t.dg>0?'+':''}${t.dg}</td><td><b>${t.p}</b></td></tr>`).join('')}</table><p class="tb-note">Desempat: diferència de gols.</p>`}
   if(s==='hjug')body=hockeyPlayers();
-  if(s==='hres'){const js=[...new Set(S.res.map(r=>r.j))].sort((a,b)=>b-a);body=js.length?js.slice(0,hresN).map(j=>`<div class="sec">Jornada ${j}</div><div class="card">${S.res.filter(r=>r.j===j).map(r=>resRow(r)).join('')}</div>`).join('')+(js.length>hresN?`<button class="more2" data-hresm>Carregar més jornades</button>`:''):ems('board','Sense resultats','Encara no hi ha resultats publicats.')}
+  if(s==='hres'){const js=[...new Set(S.res.map(r=>r.j))].sort((a,b)=>b-a);const L=LIVE();const lvb=L?`<div class="sec">Jornada ${S.j} <small>provisional · ${new Date(L.at).toLocaleString('ca-ES',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</small></div><div class="card">${fixtures(S.j).map(f=>{const r=(L.res||[]).find(x=>x.h===f.h&&x.a===f.a);return resRow(r&&r.x!=null?r:{h:f.h,a:f.a,fut:1})}).join('')}</div>`:'';body=lvb+(js.length?js.slice(0,hresN).map(j=>`<div class="sec">Jornada ${j}</div><div class="card">${S.res.filter(r=>r.j===j).map(r=>resRow(r)).join('')}</div>`).join('')+(js.length>hresN?`<button class="more2" data-hresm>Carregar més jornades</button>`:''):ems('board','Sense resultats','Encara no hi ha resultats publicats.'))}
   if(s==='hprox'){const js=[];for(let j=S.j;j<=26&&js.length<3;j++)if(fixtures(j).length)js.push(j);body=js.length?js.map(j=>{const by=byeOf(j);return`<div class="sec">Jornada ${j}${j===S.j?' <small>la propera</small>':''}</div><div class="card">${fixtures(j).map(f=>resRow({h:f.h,a:f.a,fut:1})).join('')}${by!=null?`<p class="tb-note" style="margin:8px 4px 2px">Descansa: ${T[by]}</p>`:''}</div>`}).join(''):ems('cal','Temporada acabada','No queden jornades per jugar.')}
   return`<div class="v"><div class="lsw"><button class="${hq?'':'on'}" data-sub="liga:clasif">${ic('trophy','',2)}FANTASY</button><button class="${hq?'on':''}" data-sub="liga:reales">${ic('board','',2)}3a CAT</button></div><div class="seg">${tabs.map(([k,l])=>`<button class="${s===k?'on':''}" data-sub="liga:${k}">${l}</button>`).join('')}</div>${body}</div>`}
 
@@ -1851,7 +1853,7 @@ function drwOpenDirect(name,arg){if(typeof closeSheet==='function')closeSheet();
 function drwBack(){const d=$('#drw');DRW.pan=null;d.classList.remove('pan');$('#drwM').innerHTML=menuHTML()}
 let EXITT=null;
 function weekFrom(t){const d=new Date(t);const f=new Date(d);f.setHours(19,0,0,0);f.setDate(d.getDate()+((5-d.getDay()+7)%7));if(f.getTime()<=t)f.setDate(f.getDate()+7);return{start:t,lock:f.getTime()}}
-function clockTick(){if(!SHARED||!SBC||!S||!S.wk||S.ended||S.phase==='bloqueo')return;const now=Date.now(),w=S.wk;let ch=false;
+function clockTick(){if(SHARED&&SBC&&S&&!S.ended&&S.phase==='bloqueo'&&S.live&&S.live.j===S.j&&S.live.fin&&!CINE.on){playPublish();render();return}if(!SHARED||!SBC||!S||!S.wk||S.ended||S.phase==='bloqueo')return;const now=Date.now(),w=S.wk;let ch=false;
   if(now>=w.lock){toFriday();ch=true}else{let n=0;const d=new Date(w.start);d.setHours(19,0,0,0);if(d.getTime()<=w.start)d.setDate(d.getDate()+1);
     while(d.getTime()<=now&&d.getTime()<w.lock){const wd=d.getDay();if(wd>=1&&wd<=4)n++;d.setDate(d.getDate()+1)}
     while((S.day||0)<Math.min(4,(w.d0||0)+n)&&S.phase==='mercado'){dayAdvance();ch=true}
