@@ -1,23 +1,11 @@
-import json,os,sys
-from playwright.sync_api import sync_playwright
+import os,requests,json
 os.makedirs('out',exist_ok=True)
-reqs=[]
-with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page()
-    def onresp(r):
-        try:
-            if r.request.resource_type in('xhr','fetch','script','document'):
-                body=''
-                if r.request.resource_type in('xhr','fetch'):
-                    try: body=r.text()[:20000]
-                    except Exception as e: body='ERR '+str(e)
-                reqs.append({'u':r.url,'m':r.request.method,'t':r.request.resource_type,'s':r.status,'pd':r.request.post_data,'b':body})
-        except Exception as e: pass
-    pg.on('response',onresp)
-    for name,url in [('liga','https://www.hoqueipatins.fecapa.cat/?liga=4781'),('acta','https://www.hoqueipatins.fecapa.cat/?liga=4781&partido=153603')]:
-        pg.goto(url,wait_until='networkidle',timeout=90000);pg.wait_for_timeout(6000)
-        open(f'out/{name}.html','w').write(pg.content())
-        open(f'out/{name}.txt','w').write(pg.inner_text('body'))
-    b.close()
-json.dump(reqs,open('out/reqs.json','w'),ensure_ascii=False,indent=1)
-print(len(reqs))
+H={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36','Referer':'https://www.hoqueipatins.fecapa.cat/'}
+B='https://www.server2.sidgad.es/new_portal/assets/js/'
+log={}
+for f in ['sidgad-core.js','sidgad-router.js','sidgad-league.js','acta/sidgad-acta-common.js','acta/sidgad-hp-acta.js','sidgad-estadisticas.js','sidgad-clasificacion.js']:
+    try:
+        r=requests.get(B+f,headers=H,timeout=30);log[f]=r.status_code
+        open('out/'+f.replace('/','_'),'w').write(r.text)
+    except Exception as e: log[f]=str(e)
+json.dump(log,open('out/log.json','w'))
