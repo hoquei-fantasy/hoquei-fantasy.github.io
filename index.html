@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.2.1';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.2.2';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -1294,7 +1294,7 @@ function navSync(){const bs=document.querySelectorAll('nav.bot button');bs.forEa
 
 const BENCHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18v3H3z"/><path d="M5 14v5M19 14v5M3 7h18M6 7v4M18 7v4"/></svg>';
 let swapA=null;
-function NOTE(pid,sm){const L=LIVE();const NS=L?L.st:(S.stats[S.j-1]||{});const x=NS[pid];const c='pp'+(L?' pv':'')+(sm?' sm':'');if(x)return`<span class="${c}">${x.pts}</span>`;if(!L&&Object.keys(NS).length)return`<span class="${c} nj">–</span>`;return''}
+function NOTE(pid,sm){const L=LIVE();const NS=L?L.st:(S.stats[S.j-1]||{});const x=NS[pid];const c='pp'+(L?' pv':'')+(sm?' sm':'');if(x)return`<span class="${c}">${x.pts}</span>`;if(L&&(L.res||[]).some(r=>r.x!=null&&(r.h===P[pid].t||r.a===P[pid].t)))return`<span class="${c} nj">–</span>`;if(!L&&Object.keys(NS).length)return`<span class="${c} nj">–</span>`;return''}
 function bcard(pid){const p=P[pid];const bye=byeOf(S.j)===p.t;const h=S.ph[pid]||[];const d=h.length>=2?price(pid)-h.at(-2):null;
   const tr=d==null?'':Math.abs(d)<.05?'<i class="eq">= 0,0</i>':d>0?`<i class="up">▲ ${M(d)}</i>`:`<i class="dn">▼ ${M(-d)}</i>`;
   const cls=swapA&&swapA.out===pid?'swp okr':'';
