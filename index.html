@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.1.3';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.2.0';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -2041,6 +2041,21 @@ function reglP(){const I=ITEMS;const q=(DRW.st.rq||'').toLowerCase();
   ${L.map(([s,i])=>`<details class="gch" id="rs${i}" ${q?'open':''}><summary><span class="n">${i+1}</span>${s[0]}${ic('chev','ch',2.2)}</summary><div class="gb">${body(s)}</div></details>`).join('')||ems('search','Res al reglament','')}
   <div class="sec">Historial de canvis</div><div class="kv">${RVER.log.map(([v,j,d])=>`<div><span>${d}</span><b>${j}</b></div>`).join('')}</div>`}
 /* ---------- CONFIGURACIÓ ---------- */
+const VAPID='BCT_JwWm-FrNqYhKR8_PksMgf2Fr1SyaL3AA3WH627BxjeDhKjOz6XwOIF4KLaSPYrfjDILMCY8CawaygUdM8_Q';
+function pushOK(){return SHARED&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function pushOn_(){try{return localStorage.getItem('hf_push_'+S.me)==='1'&&Notification.permission==='granted'}catch(e){return false}}
+function pushRow(){if(!pushOK())return`<div><span class="lb">Notificacions al mòbil<small>${SHARED?'Aquest navegador no les admet. A iPhone, afegeix l’app a la pantalla d’inici (iOS 16.4 o posterior) i obre-la des d’allà.':'Només a la lliga en línia'}</small></span></div>`;
+  if(pushOn_())return`<div><span class="lb">Notificacions al mòbil<small>Activades en aquest dispositiu. T’arriben fitxatges, ofertes, clàusules, mercat i jornada segons les opcions de dalt.</small></span><button class="btn" data-pushoff>Desactivar</button></div>`;
+  if(Notification.permission==='denied')return`<div><span class="lb">Notificacions al mòbil<small>Les has bloquejat al navegador. Permet-les a la configuració del mòbil per a aquesta app i torna-ho a provar.</small></span></div>`;
+  return`<div style="display:grid;gap:6px;grid-template-columns:1fr"><span class="lb">Notificacions al mòbil<small>T’avisem amb l’app tancada: fitxatges, ofertes, clàusules, resultats del mercat i de la jornada. Confirma amb el teu PIN.</small></span><input class="f" id="pinP" type="password" inputmode="numeric" maxlength="6" placeholder="El teu PIN" autocomplete="current-password"><button class="btn w" data-pushon>Activar notificacions</button></div>`}
+function b64u(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushOn(){const pin=($('#pinP')||{}).value||'';const u=me();if(!u||!u.pinH||phash(pin)!==u.pinH){toast('El PIN no és correcte');return}
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Cal permetre les notificacions');drwRefresh();return}
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+    const {data,error}=await SBC.rpc('push_subscribe',{p_part:S.me,p_pin:phash(pin),p_sub:sub.toJSON(),p_prefs:PREF.nt});
+    if(error||data!==true){toast('No s’han pogut activar');return}
+    localStorage.setItem('hf_push_'+S.me,'1');toast('Notificacions activades');drwRefresh()}catch(e){toast('No s’han pogut activar en aquest dispositiu')}}
+async function pushOff(){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await SBC.rpc('push_unsubscribe',{p_endpoint:sub.endpoint});await sub.unsubscribe()}}catch(e){}try{localStorage.removeItem('hf_push_'+S.me)}catch(e){}toast('Notificacions desactivades');drwRefresh()}
 function cfgP(){const u=me();const tg=(k,on,dis)=>`<button class="tg ${on?'on':''}" ${dis?'disabled':`data-pt="${k}"`} role="switch" aria-checked="${!!on}"></button>`;const N=PREF.nt;
   return`${ph2('Configuració','gear')}
   <p class="note" style="margin:-4px 0 10px">Versió de l’app: <b>${APPV}</b>${SHARED?' · lliga en línia':' · prova local'}</p>
@@ -2051,7 +2066,7 @@ function cfgP(){const u=me();const tg=(k,on,dis)=>`<button class="tg ${on?'on':'
    <div><span class="lb">Brillantors ambientals<small>Reflexos de les fitxes diamant</small></span>${tg('glow',PREF.glow)}</div><div><span class="lb">Mostrar només el resultat<small>Salta les animacions de sobres i presentacions</small></span>${tg('skipIntro',PREF.skipIntro)}</div><div><span class="lb">Ometre presentacions automàtiques<small>Les novetats es consulten des de la campaneta</small></span>${tg('noAuto',PREF.noAuto)}</div>
    ${matchMedia('(prefers-reduced-motion: reduce)').matches?'<div><span class="lb"><small>El teu dispositiu demana moviment reduït: es respecta sempre.</small></span></div>':''}</div>
   <div class="fsec">${ic('info','',2)}Notificacions dins l’app</div><div class="cfg">${[['pub','Publicació de jornada'],['bids','Resolució de puges'],['fit','Fitxatges i ofertes'],['cla','Clàusules rebudes'],['bli','Blindatges finalitzats'],['pwr','Power-ups'],['lock','Tancament d’alineacions'],['mkt','Tancament del mercat'],['chat','Missatges del xat']].map(([k,l])=>`<div><span class="lb">${l}</span>${tg('nt.'+k,N[k])}</div>`).join('')}
-   <div><span class="lb">Notificacions push al mòbil<small>No disponibles en aquest prototip</small></span>${tg('push',false,true)}</div></div>
+   ${pushRow()}</div>
   <div class="fsec">${ic('key','',2)}Compte i seguretat</div><div class="cfg"><div><span class="lb">Nom d’usuari<small>${esc(u.name)}</small></span></div><div><span class="lb">Nom públic de l’equip<small>${esc(clubName(S.me))}</small></span><button class="btn" data-drw="pers">Canviar</button></div>
    <div style="display:grid;gap:6px;grid-template-columns:1fr"><span class="lb">Canviar el PIN</span><input class="f" id="pin0" type="password" inputmode="numeric" maxlength="6" placeholder="PIN actual" autocomplete="current-password"><input class="f" id="pin1" type="password" inputmode="numeric" maxlength="6" placeholder="PIN nou" autocomplete="new-password"><input class="f" id="pin2" type="password" inputmode="numeric" maxlength="4" placeholder="Repeteix el PIN nou" autocomplete="new-password"><button class="btn b" data-pinchg>Canviar el PIN</button></div>
    <div><span class="lb">Lliga<small>Codi ${esc(S.code)} · Temporada 2026/27 · ${S.parts.length} participants</small></span></div><div><button class="btn w" data-go="instalar">${ic('phone','',2)}Instal·lar al mòbil</button></div><div><button class="btn w" data-logout style="color:#FF6B6B">${ic('out','',2)}Tancar sessió</button></div></div>
@@ -2085,6 +2100,7 @@ function drwAct(e){const t=e.target.closest('button,[data-drwclose]');if(!t||!t.
   if(ds.pperf){PREF.perf=ds.pperf;savePref();drwRefresh();return true}
   if(ds.ptest!==undefined){const m0=mute;mute=false;if(PREF.sfx)snd.ok();if(PREF.cine){const sk=CINE.skip;CINE.skip=false;CS.tier[2]();CINE.skip=sk}mute=m0;if(!PREF.sfx&&!PREF.cine)toast('Tens tots els sons desactivats');return true}
   if(ds.preset!==undefined){PREF={...PREF0,nt:{...PREF0.nt}};savePref();drwRefresh();toast('Configuració restablerta');return true}
+  if(ds.pushon!==undefined){pushOn();return true}if(ds.pushoff!==undefined){pushOff();return true}
   if(ds.pinchg!==undefined){const a=$('#pin0').value,b=$('#pin1').value,c=$('#pin2').value;const u=me();if(!u.pinH||phash(a)!==u.pinH){toast('El PIN actual no és correcte.',true);return true}if(!/^\d{6}$/.test(b)){toast('El PIN nou ha de tenir 6 xifres.',true);return true}if(b!==c){toast('Els dos PIN nous no coincideixen.',true);return true}u.pinH=phash(b);save();['#pin0','#pin1','#pin2'].forEach(x=>$(x).value='');snd.ok();toast('PIN canviat');return true}
   if(ds.logout!==undefined){closeDrawer();S.me=null;save();SB=null;render();return true}
   return false}
