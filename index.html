@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.3.0';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.3.1';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -1588,7 +1588,7 @@ const blues=q=>{let b=Math.round((P[q].br||0)*(P[q].pj0||0));for(const j in S.st
 function resRow(r){const hor=r.h===HORTA||r.a===HORTA;return`<div class="rr ${hor?'hor':''}"><div class="t"><span class="c">${crest(r.h)}</span><span>${T[r.h]}</span></div><span class="sc ${r.fut||r.post?'vs':''}">${r.fut?'vs':r.post?'ajorn.':r.x+' - '+r.y}</span><div class="t r"><span>${T[r.a]}</span><span class="c">${crest(r.a)}</span></div></div>`}
 const reds=q=>{let r=Math.round((P[q].rr||0)*(P[q].pj0||0));for(const j in S.stats){const x=S.stats[j][q];if(x&&x.r)r+=x.r}return r};
 const HJS={goals:['Gols','gols',q=>goals(q)],cards:['Targetes','targetes',q=>blues(q)+reds(q)],pj:['Aparicions','partits',q=>S.pj[q]],avg:['Puntuació','pts/p',q=>avg(q)]};
-function hockeyPlayers(){if(!HJS[hjSort])hjSort='goals';const f=HJS[hjSort];let L=P.map(p=>p.id).filter(q=>S.pj[q]>0);if(hjPos!=='all')L=L.filter(q=>POS(P[q])==={of:0,gk:1,mr:2}[hjPos]);if(hjQ){const k=hjQ.toLowerCase();L=L.filter(q=>P[q].name.toLowerCase().includes(k)||T[P[q].t].toLowerCase().includes(k))}
+function hockeyPlayers(){if(!HJS[hjSort])hjSort='goals';const f=HJS[hjSort];let L=P.map(p=>p.id).filter(q=>mkOK(q)||own(q)!=null);if(hjPos!=='all')L=L.filter(q=>POS(P[q])==={of:0,gk:1,mr:2}[hjPos]);if(hjQ){const k=hjQ.toLowerCase();L=L.filter(q=>P[q].name.toLowerCase().includes(k)||T[P[q].t].toLowerCase().includes(k))}
   if(hjSort==='avg')L=L.filter(q=>S.pj[q]>=3);if(hjSort==='cards')L=L.filter(q=>blues(q)+reds(q)>0);L.sort((a,b)=>f[2](b)-f[2](a)||S.pj[a]-S.pj[b]);
   const fmt=(v,q)=>hjSort==='avg'?M(v):hjSort==='pj'?apar(q):v;
   return`<div class="msr" style="position:static;margin:10px 0 0;padding:0;background:none"><label class="sb2">${ic('search','',2.2)}<input id="hjq" type="search" placeholder="Cercar jugador o equip" value="${esc(hjQ)}" autocomplete="off" aria-label="Cercar jugador"></label></div>
