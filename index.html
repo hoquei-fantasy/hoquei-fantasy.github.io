@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.2.9';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.3.0';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -923,7 +923,7 @@ function bidList(k,pid,amt){const l=S.list.find(l=>l.pid===pid);if(!l||S.phase==
   const old=l.bids.find(b=>b.k===k);const avail=free(k)+(old?old.amt:0);if(amt>avail+1e-9)return'No tens prou caixa.';if(old)old.amt=amt;else l.bids.push({k,amt,t:Date.now()+rnd()});return''}
 const SBN={of:'jugador',gk:'porter',mr:'míster'};
 const sbRoom=(u,ty)=>ty==='mr'?nMr(u)<2:ty==='gk'?nGk(u)<2:nOf(u)<8;
-function sobreTiers(k,ty='of'){const u=S.parts[k];const ps={of:0,gk:1,mr:2}[ty];const fr=P.filter(p=>POS(p)===ps&&own(p.id)==null&&!inLot(p.id)&&!S.bids.some(b=>b.pid===p.id)&&S.pj[p.id]>0&&(p.mr||teamCount(u,p.t)<R.maxTeam)).map(p=>p.id);
+function sobreTiers(k,ty='of'){const u=S.parts[k];const ps={of:0,gk:1,mr:2}[ty];const fr=P.filter(p=>POS(p)===ps&&own(p.id)==null&&!inLot(p.id)&&!S.bids.some(b=>b.pid===p.id)&&mkOK(p.id)&&(p.mr||teamCount(u,p.t)<R.maxTeam)).map(p=>p.id);
   return[0,1,2,3].map(l=>fr.filter(q=>lvl(q)===l))}
 const sobresUsed=(u,ty='of')=>{const x=u.sobreN&&u.sobreN[S.j];return x&&typeof x==='object'?(x[ty]||0):0};
 function openSobre(k,ty='of'){const u=S.parts[k];const cost=R.sobreP[ty];if(S.phase==='bloqueo')return['Sobres tancats fins dilluns, quan s’obri el mercat.'];if(sobresUsed(u,ty)>=3)return[`Ja has obert els 3 sobres de ${SBN[ty]} d’aquesta jornada.`];if(!sbRoom(u,ty))return[ty==='mr'?'Ja tens míster.':ty==='gk'?'Ja tens 2 porters.':'Ja tens 8 jugadors.'];
@@ -1057,7 +1057,9 @@ function botsLock(){const st=strength();S.parts.forEach((u,k)=>{if(!u.bot)return
 
 /* ---------- phase control ---------- */
 const inLot=pid=>(S.lots||[]).some(L=>L.includes(pid));
-function rotateMk(){const prev=(S.mk&&S.mk.ids)||[];const fr=P.filter(p=>own(p.id)==null&&!inLot(p.id)&&(S.pj[p.id]>0||p.t===HORTA));const ids=[];
+const mkOK=q=>(S.pj[q]||0)>=3||(P[q].mr&&(S.pj[q]||0)>0);
+function fixMk(){if(!S.mk||S.phase!=='mercado')return false;let ch=false;const ids=S.mk.ids;for(let i=0;i<ids.length;i++){const q=ids[i];if(mkOK(q)||S.bids.some(b=>b.pid===q))continue;const c=P.filter(p=>POS(p)===POS(P[q])&&own(p.id)==null&&!inLot(p.id)&&mkOK(p.id)&&!ids.includes(p.id));if(!c.length)continue;ids[i]=c[Math.floor(rnd()*c.length)].id;ch=true}return ch}
+function rotateMk(){const prev=(S.mk&&S.mk.ids)||[];const fr=P.filter(p=>own(p.id)==null&&!inLot(p.id)&&mkOK(p.id));const ids=[];
   for(const[ps,n]of[[0,10],[1,5],[2,5]]){const nw=fr.filter(p=>POS(p)===ps&&!prev.includes(p.id)).map(p=>p.id),old=fr.filter(p=>POS(p)===ps&&prev.includes(p.id)).map(p=>p.id);let c=0;while(c<n&&(nw.length||old.length)){const src=nw.length?nw:old;const tiers=[0,1,2,3].map(l=>src.filter(q=>lvl(q)===l));const w=R.mkW.map((x,i)=>tiers[i].length?x:0);let r=rnd()*w.reduce((a,b)=>a+b,0),t=0;while(r>w[t]){r-=w[t];t++}const q=tiers[t][Math.floor(rnd()*tiers[t].length)];src.splice(src.indexOf(q),1);ids.push(q);c++}}
   S.mk={ids,prev,j:S.j,d:S.day||0}}
 const inMk=pid=>!!(S.mk&&S.mk.ids.includes(+pid))&&S.phase!=='bloqueo';
@@ -1868,7 +1870,7 @@ function drwOpenDirect(name,arg){if(typeof closeSheet==='function')closeSheet();
 function drwBack(){const d=$('#drw');DRW.pan=null;d.classList.remove('pan');$('#drwM').innerHTML=menuHTML()}
 let EXITT=null;
 function weekFrom(t){const d=new Date(t);const f=new Date(d);f.setHours(19,0,0,0);f.setDate(d.getDate()+((5-d.getDay()+7)%7));if(f.getTime()<=t)f.setDate(f.getDate()+7);return{start:t,lock:f.getTime()}}
-function clockTick(){if(SHARED&&SBC&&S&&!S.ended&&S.phase==='bloqueo'&&S.live&&S.live.j===S.j&&S.live.fin&&!CINE.on){playPublish();render();return}if(!SHARED||!SBC||!S||!S.wk||S.ended||S.phase==='bloqueo')return;const now=Date.now(),w=S.wk;let ch=false;
+function clockTick(){if(SHARED&&SBC&&S&&!S.ended&&S.phase==='bloqueo'&&S.live&&S.live.j===S.j&&S.live.fin&&!CINE.on){playPublish();render();return}if(!SHARED||!SBC||!S||!S.wk||S.ended||S.phase==='bloqueo')return;const now=Date.now(),w=S.wk;let ch=fixMk();
   if(now>=w.lock){toFriday();ch=true}else{let n=0;const d=new Date(w.start);d.setHours(19,0,0,0);if(d.getTime()<=w.start)d.setDate(d.getDate()+1);
     while(d.getTime()<=now&&d.getTime()<w.lock){const wd=d.getDay();if(wd>=1&&wd<=4)n++;d.setDate(d.getDate()+1)}
     while((S.day||0)<Math.min(4,(w.d0||0)+n)&&S.phase==='mercado'){dayAdvance();ch=true}
