@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.2.8';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.2.9';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -1352,9 +1352,9 @@ function slotSheet(i){const u=me();const lock=S.phase==='bloqueo';const cur=i===
 let mf={q:'',pos:'all',sort:'price',team:'all'};
 function vMercado(){if(sub.mercado==='equipos')sub.mercado='libres';const s=sub.mercado;if(sub.mercado==='venta')sub.mercado='libres';if(sub.mercado==='pujas')sub.mercado='ofertes';const nOf_=myOffersN();const tabs=[['libres','Mercat'],['ofertes','Ofertes'+(nOf_?` (${nOf_})`:'')],['sobre','Sobres'],['tienda','Botiga']];
   let body='';
-  if(s==='libres'){const L=mList();const nf=mfCount();
-    body=`<div class="msr"><label class="sb2">${ic('search','',2.2)}<input id="fq" type="search" placeholder="Cercar jugador" value="${esc(mf.q)}" autocomplete="off" aria-label="Cercar jugador"><button class="clr" data-fqx aria-label="Esborrar cerca" ${mf.q?'':'hidden'}>${ic('x','',2.4)}</button></label><button class="fb ${nf?'on':''}" data-mfil aria-label="Filtres">${ic('filter','',2.2)}${nf?`<i>${nf}</i>`:''}</button></div>
-    ${nf?`<div class="chips">${mfChips()}</div>`:''}<div class="lsw" style="margin:8px 0 0"><button class="${mSrc==='lliures'?'on':''}" data-msrc="lliures">${ic('coins','',2)}LLIURES <small>${S.phase==='bloqueo'?0:P.filter(p=>own(p.id)==null&&inMk(p.id)).length}</small></button><button class="${mSrc==='club'?'on':''}" data-msrc="club">${ic('users','',2)}DE CLUB <small>${S.phase==='bloqueo'?0:S.list.length}</small></button></div>${mSrc==='club'?clubHead():mkHead()}<div class="rsl"><span>${S.phase==='bloqueo'?'':`<b id="mcount">${L.n}</b> jugador${L.n===1?'':'s'} disponible${L.n===1?'':'s'}`}</span><span style="display:flex;gap:6px;align-items:center"><button class="helpb" data-help="6" aria-label="Ajuda sobre el mercat">${ic('info','',2)}</button><button class="srt" data-msort>${ic('sort','',2)}${SORTN[mf.sort]||'Preu ↓'}</button></span></div>
+  if(s==='libres'){mf.q='';const L=mList();const nf=mfCount();
+    body=`
+    ${nf?`<div class="chips">${mfChips()}</div>`:''}<div class="lsw" style="margin:8px 0 0"><button class="${mSrc==='lliures'?'on':''}" data-msrc="lliures">${ic('coins','',2)}LLIURES <small>${S.phase==='bloqueo'?0:P.filter(p=>own(p.id)==null&&inMk(p.id)).length}</small></button><button class="${mSrc==='club'?'on':''}" data-msrc="club">${ic('users','',2)}DE CLUB <small>${S.phase==='bloqueo'?0:S.list.length}</small></button></div>${mSrc==='club'?clubHead():mkHead()}<div class="rsl"><span>${S.phase==='bloqueo'?'':`<b id="mcount">${L.n}</b> jugador${L.n===1?'':'s'} disponible${L.n===1?'':'s'}`}</span><span style="display:flex;gap:6px;align-items:center"><button class="helpb fb ${nf?'on':''}" data-mfil aria-label="Filtres">${ic('filter','',2.2)}${nf?`<i>${nf}</i>`:''}</button><button class="helpb" data-help="6" aria-label="Ajuda sobre el mercat">${ic('info','',2)}</button><button class="srt" data-msort>${ic('sort','',2)}${SORTN[mf.sort]||'Preu ↓'}</button></span></div>
     <div id="mlist">${L.html}</div>`}
   if(s==='sobre')body=sobreView();
   if(s==='tienda')body=shopView();
@@ -3340,7 +3340,7 @@ html[data-perf="red"] .pufx *,html[data-perf="red"] .jx-c,html[data-perf="red"] 
 @keyframes gvl{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-28deg)}88%{transform:rotate(6deg)}}
 .avl.hot{background:#FF6A2A;color:#fff;display:inline-flex;align-items:center;gap:4px;letter-spacing:.04em}.avl.hot svg{width:11px;height:11px}
 @media (prefers-reduced-motion:reduce){.row.hotr,.gvl{animation:none}}
-.mkt .cdn{display:block;background:none;padding:0;margin:6px 0 4px;color:#fff;font:800 46px/1 'Barlow Condensed','Barlow',sans-serif;vertical-align:0}.avl.mine{background:#2E9BFF;color:#fff;display:inline-flex;align-items:center;gap:4px;letter-spacing:.04em}.avl.mine svg{width:11px;height:11px}.row.miner{background:linear-gradient(90deg,#2E9BFF22,#2E9BFF06 55%,transparent);box-shadow:inset 3px 0 0 #2E9BFF;border-radius:10px}.gvl.mn{background:#2E9BFF;box-shadow:0 0 0 2px #0b1a28;animation:none}</style>
+.mkt .cdn{display:block;background:none;padding:0;margin:6px 0 4px;color:#fff;font:800 46px/1 'Barlow Condensed','Barlow',sans-serif;vertical-align:0}.avl.mine{background:#2E9BFF;color:#fff;display:inline-flex;align-items:center;gap:4px;letter-spacing:.04em}.avl.mine svg{width:11px;height:11px}.row.miner{background:linear-gradient(90deg,#2E9BFF22,#2E9BFF06 55%,transparent);box-shadow:inset 3px 0 0 #2E9BFF;border-radius:10px}.gvl.mn{background:#2E9BFF;box-shadow:0 0 0 2px #0b1a28;animation:none}.rsl .fb{position:relative}.rsl .fb svg{width:18px;height:18px}</style>
 <script>
 (function(){if(!("serviceWorker"in navigator)||location.protocol==="file:")return;
  var shown=false;
