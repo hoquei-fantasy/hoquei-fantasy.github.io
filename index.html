@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.4.5';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.4.6';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -889,12 +889,12 @@ function bid(k,pid,amt){if(S.phase==='bloqueo')return'Mercat tancat fins dilluns
   if(amt<price(pid)-1e-9)return'La puja mínima és el preu: '+M(price(pid))+' M€.';const c=canTake(k,pid);if(c)return c;
   const old=S.bids.find(b=>b.k===k&&b.pid===pid);const avail=free(k)+(old?old.amt:0);if(amt>avail+1e-9)return'No tens prou caixa (lliure '+M(avail)+' M€).';
   if(old)old.amt=amt;else S.bids.push({k,pid,amt,t:Date.now()+rnd()});return''}
-function buyDirect(k,pid){if(S.phase!=='post')return'La compra directa és de dijous 22:00 a divendres 19:00.';if(own(pid)!=null)return'Ja té propietari.';const c=canTake(k,pid);if(c)return c;
+function buyDirect(k,pid){if(S.phase!=='post')return'La compra directa és de dijous 19:00 a divendres 19:00.';if(own(pid)!=null)return'Ja té propietari.';const c=canTake(k,pid);if(c)return c;
   if(free(k)<price(pid))return'No tens prou caixa.';S.parts[k].cash-=price(pid);tx(k,-price(pid),'fit','Fitxatge',pid);addToSquad(k,pid,price(pid));wall('fichaje',`${S.parts[k].name} compra ${P[pid].name} per ${M(price(pid))} M€.`,{pid,k,amt:price(pid)});evT('fit',pid,null,k,price(pid),k===S.me);return''}
 function sellBank(k,pid){if(S.phase==='bloqueo')return'Mercat tancat fins dilluns a les 10:00.';const u=S.parts[k];const d=u.sq[pid];if(!d)return'No és teu.';
   if(d.lockJ&&S.j<d.lockJ)return'Jugador de sobre: no es pot vendre fins a la J'+d.lockJ+'.';
   const absent=S.j-(S.seen[pid]||0)>4;const v=price(pid)*(absent?1:R.bank);u.cash+=v;tx(k,v,'ven','Venda a la banca',pid,{prof:v-(d.paid||0)});removeFromSquad(k,pid);wall('venta',`${u.name} ven ${P[pid].name} a la banca per ${M(v)} M€.`);return''}
-function clauseCheck(k,pid){const o=own(pid);if(o==null||o===k)return'No es pot.';if(S.phase!=='mercado')return'Les clàusules es paguen de dilluns 10:00 a dijous 22:00.';
+function clauseCheck(k,pid){const o=own(pid);if(o==null||o===k)return'No es pot.';if(S.phase!=='mercado')return'Les clàusules es paguen de dilluns 10:00 a dijous 19:00.';
   const v=S.parts[o],d=v.sq[pid];if(now()<d.prot-1e-6)return'Protegit: fitxat fa menys de 7 dies.';if(v.shield&&v.shield.pid===pid&&now()<v.shield.until-1e-6)return'Està blindat.';if(itemOn(v,'prot'))return'Té la Protecció total activa aquesta jornada.';
   if((S.parts[k].cm[S.j]||0)>=1)return'Ja has pagat una clàusula aquesta jornada.';if((v.cr[S.j]||0)>=1)return v.name+' ja ha rebut una clàusula aquesta jornada.';
   const c=canTake(k,pid);if(c)return c;if(free(k)<d.clause)return'Necessites '+M(d.clause)+' M€ lliures.';return''}
@@ -903,7 +903,7 @@ function expresListing(k,pid){const u=S.parts[k];const l=S.list.find(x=>x.pid===
   if(!(itemOn(u,'expres')&&!u.items.expres.used))return'Necessites el Fitxatge exprés actiu.';const c=canTake(k,pid);if(c)return c;const v=lprice(pid);if(free(k)+(l.bids.find(b=>b.k===k)||{amt:0}).amt<v)return'No tens prou caixa.';
   const s=l.seller,sv=S.parts[s];u.cash-=v;sv.cash+=v;tx(k,-v,'fit','Fitxatge exprés a '+sv.name,pid);tx(s,v,'ven','Venda a '+u.name+' (exprés)',pid,{prof:v-((sv.sq[pid]||{}).paid||0)});removeFromSquad(s,pid);addToSquad(k,pid,v);u.items.expres.used=1;
   wall('fichaje',`⚡ ${u.name} fitxa ${P[pid].name} de ${sv.name} per ${M(v)} M€ amb un fitxatge exprés.`,{pid,k,amt:v});evT('fit',pid,s,k,v,k===S.me);return''}
-function freeClauseCheck(k,pid){const u=S.parts[k];if(own(pid)!=null)return'Ja té propietari.';if(!inMk(pid))return'No és al mercat d’avui.';if(S.phase!=='mercado')return'Les clàusules es paguen de dilluns 10:00 a dijous 22:00.';
+function freeClauseCheck(k,pid){const u=S.parts[k];if(own(pid)!=null)return'Ja té propietari.';if(!inMk(pid))return'No és al mercat d’avui.';if(S.phase!=='mercado')return'Les clàusules es paguen de dilluns 10:00 a dijous 19:00.';
   if((u.cm[S.j]||0)>=1)return'Ja has pagat una clàusula aquesta jornada.';const c=canTake(k,pid);if(c)return c;const v=price(pid)*R.clauseX;if(free(k)+(S.bids.find(b=>b.k===k&&b.pid===pid)||{amt:0}).amt<v)return'Necessites '+M(v)+' M€ lliures.';return''}
 function payFreeClause(k,pid){const e=freeClauseCheck(k,pid);if(e)return e;const u=S.parts[k];const v=price(pid)*R.clauseX;S.bids=S.bids.filter(b=>b.pid!==pid);
   u.cash-=v;tx(k,-v,'cla','Clàusula al mercat',pid);u.cm[S.j]=(u.cm[S.j]||0)+1;addToSquad(k,pid,v);
@@ -1210,7 +1210,7 @@ const CONFK=['expresl','fclause','bid','lbid','buy','clause','shield','raisenow'
 function numIn(id){const e=$(id);return e?parseFloat((e.value||'').replace(',','.')):NaN}
 function confirmOp(ds){const k=CONFK.find(x=>ds[x]!==undefined);const u=me();const fr=free(S.me);let o=null;const pidOf=v=>+v;
   const R2=(l,v,c='')=>`<div><span>${l}</span><b class="${c}">${v}</b></div>`;
-  if(k==='bid'||k==='lbid'){const pid=pidOf(ds[k]);const v=numIn('#amt');if(!(v>0)){toast('Indica un import.',true);return true}o={k,pid,v,t:'Confirmar puja',i:'gavel',btn:'Confirmar puja',rows:[R2('Import de la puja',M(v)+' M€'),R2('Saldo lliure ara',M(fr)+' M€'),R2('Saldo lliure estimat',M(fr-v)+' M€',fr-v<0?'neg':'')],c:k==='bid'?'Els diners queden reservats fins a la propera rotació de les 19:00. Guanya la puja més alta.':'Els diners queden reservats fins dijous a les 22:00.'}}
+  if(k==='bid'||k==='lbid'){const pid=pidOf(ds[k]);const v=numIn('#amt');if(!(v>0)){toast('Indica un import.',true);return true}o={k,pid,v,t:'Confirmar puja',i:'gavel',btn:'Confirmar puja',rows:[R2('Import de la puja',M(v)+' M€'),R2('Saldo lliure ara',M(fr)+' M€'),R2('Saldo lliure estimat',M(fr-v)+' M€',fr-v<0?'neg':'')],c:k==='bid'?'Els diners queden reservats fins a la propera rotació de les 19:00. Guanya la puja més alta.':'Els diners queden reservats fins dijous a les 19:00.'}}
   if(k==='buy'||k==='expres'){const pid=pidOf(ds[k]);const v=price(pid);o={k,pid,t:'Fitxar jugador',i:'coin',btn:'Fitxar per '+M(v)+' M€',rows:[R2('Preu',M(v)+' M€','neg'),R2('Saldo lliure ara',M(fr)+' M€'),R2('Saldo estimat després',M(fr-v)+' M€')],c:'El jugador entra a la teva plantilla a l’instant.'}}
   if(k==='clause'){const pid=pidOf(ds[k]);const o2=own(pid);const v=S.parts[o2].sq[pid].clause;o={k,pid,t:'Pagar clàusula',i:'doc',btn:'Pagar '+M(v)+' M€',red:1,rows:[R2('Clàusula',M(v)+' M€','neg'),R2('Rep els diners',esc(S.parts[o2].name)),R2('Saldo lliure ara',M(fr)+' M€'),R2('Saldo estimat després',M(fr-v)+' M€')],c:'Operació irreversible. El jugador passa a la teva plantilla.',w:1}}
   if(k==='shield'){const pid=pidOf(ds[k]);const v=price(pid)*R.shieldPct;o={k,pid,t:'Blindar jugador',i:'shield',btn:'Blindar · '+M(v)+' M€',rows:[R2('Cost',M(v)+' M€','neg'),R2('Durada','7 dies'),R2('Saldo estimat després',M(fr-v)+' M€')],c:'Ningú el podrà clausular mentre duri el blindatge.'}}
@@ -1669,7 +1669,7 @@ function adminSheet(){const ph=S.phase;sheet(`<div class="sh-h"><h2>Administrado
   <p class="note">Prototip: aquí avances el rellotge de la setmana. A l’app real ho fa el sistema a les hores fixades, i dilluns a les 08:00 es carreguen les actes de la federació.</p>
   <div class="card"><div class="note" style="margin-top:0">Ara: <b>J${S.j} · ${ph==='mercado'?'mercat fins '+DAYF[S.day||0]+' a les 19:00':PH[ph]}</b></div><div class="acts">
    <button class="btn w" data-adm="day" ${ph!=='mercado'||(S.day||0)>=4||S.ended?'disabled':''}>→ ${DAYS[S.day||0]} 19:00 · resoldre puges i nova rotació</button>
-   <button class="btn w" data-adm="thu" ${ph!=='mercado'||S.ended?'disabled':''}>→ Dijous 22:00 · tancar clàusules i vendes</button>
+   <button class="btn w" data-adm="thu" ${ph!=='mercado'||S.ended?'disabled':''}>→ Dijous 19:00 · tancar clàusules i vendes</button>
    <button class="btn w" data-adm="fri" ${ph==='bloqueo'||S.ended?'disabled':''}>→ Divendres 19:00 · bloquejar jornada</button>
    ${SHARED?'<p class="note">Lliga real: els resultats de cada jornada els carrega l’administrador amb les actes de la federació.</p>':''}<button class="btn p w" data-adm="play" ${S.ended||SHARED?'disabled':''}>▶ Jugar J${S.j} i publicar (dilluns 10:00)</button>
    <button class="btn b w" data-adm="multi" ${S.ended||SHARED?'disabled':''}>⏩ Simular 4 jornades seguides</button></div></div>
@@ -1884,7 +1884,7 @@ function clockTick(){if(SHARED&&SBC&&S&&!S.ended&&S.phase==='bloqueo'&&S.live&&S
   if(now>=w.lock){toFriday();ch=true}else{let n=0;const d=new Date(w.start);d.setHours(19,0,0,0);if(d.getTime()<=w.start)d.setDate(d.getDate()+1);
     while(d.getTime()<=now&&d.getTime()<w.lock){const wd=d.getDay();if(wd>=1&&wd<=4)n++;d.setDate(d.getDate()+1)}
     while((S.day||0)<Math.min(4,(w.d0||0)+n)&&S.phase==='mercado'){dayAdvance();ch=true}
-    const th=new Date(w.lock);th.setDate(th.getDate()-1);th.setHours(22,0,0,0);if(now>=th.getTime()&&th.getTime()>w.start&&S.phase==='mercado'){toThursday();ch=true}}
+    const th=new Date(w.lock);th.setDate(th.getDate()-1);th.setHours(19,0,0,0);if(now>=th.getTime()&&th.getTime()>w.start&&S.phase==='mercado'){toThursday();ch=true}}
   if(ch){save();render()}}
 const SWT=['equipo','mercado','juego','liga','muro'];let SW=null;
 document.addEventListener('touchstart',e=>{SW=null;if(e.touches.length!==1)return;const t=e.target;if(!t.closest||!t.closest('#view'))return;
@@ -2004,7 +2004,7 @@ const GUIA=[
  ['Capitania','crown','El capità suma el doble (també si resta). Amb el power-up Capità ×3, el triple.','SIM_CAP',[4,9]],
  ['Mercat de fitxatges','swap','Cada dia de dilluns a divendres hi ha lliures 10 jugadors, 5 porters i 5 místers, separats per panells. A les 19:00 es resolen les puges i en surten de nous. Probabilitat de cada nivell: bronze 40 %, plata 30 %, or 20 % i TOP 10 %. Al costat hi ha els jugadors de club que posen en venda els participants.',`Un jugador que avui és al mercat no hi tornarà a ser demà.`,[7,8]],
  ['Puges, vendes i ofertes','gavel','Les puges són a cegues: guanya la més alta a la rotació de les 19:00. També pots posar en venda un jugador teu (24 h) o fer ofertes directes a un altre participant.','SIM_BID',[6,8]],
- ['Clàusules i blindatges','lock','Pagant la clàusula d’un jugador d’un altre, te l’emportes a l’instant (fins dijous 22:00, una per jornada). També pots clausular un jugador lliure del mercat del dia pagant el doble del seu preu. El blindatge el protegeix 7 dies.','SIM_CLA',[7,9]],
+ ['Clàusules i blindatges','lock','Pagant la clàusula d’un jugador d’un altre, te l’emportes a l’instant (fins dijous 19:00, una per jornada). També pots clausular un jugador lliure del mercat del dia pagant el doble del seu preu. El blindatge el protegeix 7 dies.','SIM_CLA',[7,9]],
  ['Power-ups','bolt','Millores de pagament que compres a la Botiga i queden en estoc. Només en pots comprar una de cada tipus per jornada, i no si ja en tens una sense fer servir. L’actives la jornada que vulguis i només val per a aquella jornada.',`Les gestiones a <b>Menú › Power-ups</b> i les compres a <b>Mercat › Botiga</b>.`,[5,8]],
  ['Apostes fictícies','ticket','Apostes senzilles sobre els partits reals amb diners ficticis de la lliga.',`Aposta 10 M€ a una quota de 2,5: si l’encertes en reps 25 (15 de benefici).`,[11,12]],
  ['Porra','ticket','Gratis: encerta els 6 resultats (1, X o 2) i t’emportes el pot.',`Pots canviar la porra fins divendres a les 19:00.`,[10]],
@@ -2018,7 +2018,7 @@ function guiaSim(kind){if(kind==='SIM_PTS')return`<div class="sim"><div class="r
   if(kind==='SIM_CLA')return`<div class="sim"><div class="row3"><label>Pagat<input class="f" type="number" step=".1" value="5" data-gl="p"></label><label>Preu actual<input class="f" type="number" step=".1" value="7" data-gl="v"></label><label>Pujada<input class="f" type="number" step=".5" value="0" data-gl="r"></label></div><div class="res" id="glR"></div></div>`;
   if(kind==='SIM_PAT')return`<div class="sim"><div class="row3"><label>Caixa<input class="f" type="number" step=".1" value="12" data-gp="c"></label><label>Plantilla<input class="f" type="number" step=".1" value="45" data-gp="v"></label><label>Puges<input class="f" type="number" step=".1" value="4" data-gp="r"></label></div><div class="res" id="gpR"></div></div>`;
   if(kind==='TIMELINE')return timelineHTML();return''}
-function timelineHTML(){return`<div class="tl">${[['Dl. 08:00','#A9BDCE','Es carreguen les actes de la federació'],['Dl. 10:00','#FFD500','Es publiquen els punts i obre el mercat (10 jugadors lliures)'],['Dl.–dv. 19:00','#54B8EE','Cada dia: es resolen les puges i les vendes, i surten 10 jugadors nous'],['Dj. 22:00','#FF9F43','Últim moment per pagar clàusules'],['Dv. 19:00','#FF6B6B','Es tanquen alineacions, apostes, porra i mercat; caduquen les ofertes'],['Ds.–dg.','#3DDC97','Es juguen els partits reals']].map(([a,c,b])=>`<div><b>${a}</b><i style="--c:${c}"></i><span>${b}</span></div>`).join('')}</div>`}
+function timelineHTML(){return`<div class="tl">${[['Dl. 08:00','#A9BDCE','Es carreguen les actes de la federació'],['Dl. 10:00','#FFD500','Es publiquen els punts i obre el mercat (10 jugadors lliures)'],['Dl.–dv. 19:00','#54B8EE','Cada dia: es resolen les puges i les vendes, i surten 10 jugadors nous'],['Dj. 19:00','#FF9F43','Últim moment per pagar clàusules'],['Dv. 19:00','#FF6B6B','Es tanquen alineacions, apostes, porra i mercat; caduquen les ofertes'],['Ds.–dg.','#3DDC97','Es juguen els partits reals']].map(([a,c,b])=>`<div><b>${a}</b><i style="--c:${c}"></i><span>${b}</span></div>`).join('')}</div>`}
 function guiaCalc(){const g=n=>{const e=document.querySelector(`[data-gs="${n}"]`);return e?+e.value:0};const r=$('#gsR');if(r){const pos=document.querySelector('[data-gs="p"]').value;const gl=g('g'),ga=g('ga');let s=1+g('r')+g('c');if(pos==='gk')s+=gkp(ga);else{s+=3*gl+(gl>=3?3:0)}r.innerHTML=`Puntuació: <b>${s}</b> pts <span class="mut" style="font-size:12px">(+1 per sortir a l’acta inclòs)</span>`}
   const c=$('#gcR');if(c){const v=+document.querySelector('[data-gc="v"]').value||0;c.innerHTML=`Capità: <b>${v*2}</b> · amb Capità ×3: <b>${v*3}</b>`}
   const b=$('#gbR');if(b){const vs=[0,1,2].map(i=>+document.querySelector(`[data-gb="${i}"]`).value||0);const w=vs.indexOf(Math.max(...vs));b.innerHTML=`Guanya <b>${['tu','el rival A','el rival B'][w]}</b> amb ${M(vs[w])} M€. Ningú veu les puges dels altres.`}
@@ -2046,7 +2046,7 @@ function reglP(){const I=ITEMS;const q=(DRW.st.rq||'').toLowerCase();
    ['Puges','Puja a cegues per un jugador del mercat del dia, com a mínim el seu preu. Els diners queden reservats fins a la resolució.'],
    ['Criteris d’adjudicació','Guanya la puja més alta; en cas d’empat, la primera. Si el guanyador ja no hi té lloc o no té prou caixa, passa a la següent.'],
    ['Vendes',`A la banca: ${Math.round(R.bank*100)} % del preu (100 % si el jugador no juga en 4 jornades). Entre participants: mínim del 75 al 100 % del valor, 24 h al mercat, puges fins al 200 %. Ofertes directes fins divendres a les 19:00: acceptar, rebutjar o contraofertar.`],
-   ['Clàusules',`Clàusula = ${R.clauseX} vegades el que es va pagar, mai menys de ${R.clauseX} vegades el preu actual. Es pot pujar pagant. Un jugador lliure del mercat del dia també es pot clausular pagant ${R.clauseX} vegades el seu preu (els diners van a la banca). 1 clàusula pagada i 1 rebuda per participant i jornada, fins dijous a les 22:00. ${R.prot} dies de protecció després de cada fitxatge.`],
+   ['Clàusules',`Clàusula = ${R.clauseX} vegades el que es va pagar, mai menys de ${R.clauseX} vegades el preu actual. Es pot pujar pagant. Un jugador lliure del mercat del dia també es pot clausular pagant ${R.clauseX} vegades el seu preu (els diners van a la banca). 1 clàusula pagada i 1 rebuda per participant i jornada, fins dijous a les 19:00. ${R.prot} dies de protecció després de cada fitxatge.`],
    ['Blindatges',`${Math.round(R.shieldPct*100)} % del preu, 7 dies, un jugador alhora.`],
    ['Power-ups','PWR0'],
    ['Apostes fictícies',`Només apostes senzilles, marge del ${Math.round(R.margin*100)} %, quota màxima ${R.oddsCap}, de ${M(R.betMin)} a ${M(R.betMax)} M€ i una aposta per partit. Es tanquen divendres a les 19:00. Si un partit s’ajorna, l’aposta s’anul·la i es retorna.`],
@@ -2272,7 +2272,7 @@ function act(e){if(editLu&&e.target.closest('[data-drag]'))return;const t=e.targ
   if(ds.comment!==undefined){const v=$('#cm').value.trim();if(v){setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30);S.wall.unshift({type:'coment',txt:v,who:u.name,j:S.j,ph:S.phase,t:Date.now()});save();render();return}}
   if(ds.go){if(ds.go==='admin'){if(SHARED&&S.admin!==S.me)return toast('Només l’administrador de la lliga hi pot entrar.',true);return adminSheet()}if(ds.go==='reglas')return drwOpenDirect('regl');if(ds.go==='perfil')return drwOpenDirect('perfil');if(ds.go==='instalar')return installSheet()}
   if(ds.mute!==undefined){mute=!mute;closeSheet();ok=mute?'So desactivat':'So activat'}
-  if(ds.adm){const a=ds.adm;if(a==='day'){dayAdvance();closeSheet();ok='Nova rotació del mercat'}if(a==='thu'){toThursday();ok='Dijous 22:00: clàusules tancades'}if(a==='fri'){toFriday();ok='Jornada bloquejada'}
+  if(ds.adm){const a=ds.adm;if(a==='day'){dayAdvance();closeSheet();ok='Nova rotació del mercat'}if(a==='thu'){toThursday();ok='Dijous 19:00: clàusules tancades'}if(a==='fri'){toFriday();ok='Jornada bloquejada'}
     if(a==='play'||a==='multi'){const n=a==='multi'?4:1;let j;for(let i=0;i<n&&!S.ended;i++){if(S.phase!=='bloqueo')toFriday();j=playPublish()}slip=[];closeSheet();save();
       tab='muro';render();return evCheck()}
     if(a==='crestdel'){if(S.crests)delete S.crests[+ds.t];ok='Escut tret'}
