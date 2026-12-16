@@ -783,7 +783,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.4.4';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.4.5';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -3372,9 +3372,15 @@ header.top .logo{flex:none}
   b.onclick=function(){var go=function(){if(busy())return setTimeout(go,400);if(reg.waiting)reg.waiting.postMessage("skipWaiting");else location.reload()};go()};document.body.appendChild(b)}
  var reloading=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(reloading)return;reloading=true;location.reload()});
  addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(reg){
-   if(reg.waiting&&navigator.serviceWorker.controller)banner(reg);
+   if(reg.waiting&&navigator.serviceWorker.controller){reg.waiting.postMessage("skipWaiting");return}
    reg.addEventListener("updatefound",function(){var w=reg.installing;if(!w)return;w.addEventListener("statechange",function(){if(w.state==="installed"&&navigator.serviceWorker.controller)banner(reg)})});
-   var chk=function(){reg.update().catch(function(){})};document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("focus",chk);setInterval(chk,15*60*1000);
+   var chk=function(){reg.update().catch(function(){})};var hidAt=0;
+   function apply(){if(reg.waiting){if(busy())return setTimeout(apply,500);reg.waiting.postMessage("skipWaiting")}}
+   function newer(a,b){a=String(a).split(".").map(Number);b=String(b).split(".").map(Number);for(var i=0;i<3;i++){if((a[i]||0)>(b[i]||0))return true;if((a[i]||0)<(b[i]||0))return false}return false}
+   function fresh(){fetch("version.json?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||typeof APPV==="undefined"||!newer(j.v,APPV))return;
+     reg.update().catch(function(){});var n=0;(function wait(){if(reg.waiting)return apply();if(++n>20){if(!busy())location.reload();return}setTimeout(wait,500)})()}).catch(function(){})}
+   document.addEventListener("visibilitychange",function(){if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>20000){if(reg.waiting)apply();else fresh()}else chk();hidAt=0});
+   addEventListener("focus",chk);setInterval(chk,15*60*1000);fresh();
  }).catch(function(){})})})();
 </script>
 
