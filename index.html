@@ -784,7 +784,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.4.8';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.4.9';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -949,7 +949,7 @@ function resolveBet(key,r,f){if(!r||r.post)return null;const x=r.x,y=r.y;const[k
   switch(k){case'1':return x>y;case'X':return x===y;case'2':return y>x;case'1X':return x>=y;case'X2':return y>=x;case'O':return x+y>+v;case'U':return x+y<+v;case'HO':return x>+v;case'AO':return y>+v;case'H3':return x-y>=3;case'A3':return y-x>=3;
     case'G1':case'G2':case'G3':{if(!r.acta)return null;const pid=+v;if(!(pid in r.played))return null;const g=r.goals[pid]||0;return g>=({G1:1,G2:2,G3:3})[k]}
     case'BO':return r.acta?r.blue>1.5:null;case'BU':return r.acta?r.blue<1.5:null}return null}
-function placeBet(k,b){const u=S.parts[k];if(S.phase==='bloqueo')return'Les apostes es tanquen divendres a les 19:00.';const mine=u.bets.filter(x=>x.j===S.j);
+function placeBet(k,b){const u=S.parts[k];if(mlk(b.h,b.a))return S.phase==='bloqueo'&&luPart()?'El partit '+T[b.h]+' – '+T[b.a]+' ja ha començat.':'Les apostes ja estan tancades.';const mine=u.bets.filter(x=>x.j===S.j);
   if(mine.some(x=>x.h===b.h&&x.a===b.a))return'Ja has apostat en aquest partit. Només una aposta per partit.';if(b.stake<R.betMin||b.stake>R.betMax)return'Entre '+M(R.betMin)+' i '+M(R.betMax)+' M€ per aposta.';if(free(k)<b.stake)return'No tens prou caixa.';
   u.cash-=b.stake;tx(k,-b.stake,'apo','Aposta: '+b.label);u.bets.push({...b,j:S.j,res:null});return''}
 
@@ -977,6 +977,7 @@ function plk(pid){if(pid==null)return false;if(S.ended)return true;if(S.phase!==
 const luPart=()=>S.phase==='bloqueo'&&!S.ended&&SHARED&&SKEW!=null&&!!(S.kt&&S.kt[S.j]);
 const luAll=u=>S.phase==='bloqueo'&&!sqIds(u).some(q=>!plk(q));
 const LKB='<span class="plkb" aria-label="Partit començat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
+function mlk(h,a){if(S.phase!=='bloqueo')return false;if(S.ended||!SHARED||SKEW==null)return true;const k=S.kt&&S.kt[S.j];const m=k&&k.find(x=>x[0]===h&&x[1]===a);return !m||!m[2]||srvNow()>=m[2]}
 const lkB=pid=>luPart()&&plk(pid)?LKB:'';
 function LIVE(){return SHARED&&S&&S.live&&S.live.j===S.j&&S.phase==='bloqueo'?S.live:null}
 function liveScore(u){const L=LIVE();if(!L)return null;const st=L.st||{};const pv=q=>(st[q]||{}).pts||0;const it=u.items||{};const mult=it.cap3&&it.cap3.j===S.j?3:2;let s=0;for(const q of starters(u)){s+=q===u.cap?pv(q)*mult:pv(q)}const mq=mrOf(u);if(mq!=null)s+=pv(mq);return Math.max(0,s)}
@@ -1074,7 +1075,7 @@ function rotateMk(){const prev=(S.mk&&S.mk.ids)||[];const fr=P.filter(p=>own(p.i
 const inMk=pid=>!!(S.mk&&S.mk.ids.includes(+pid))&&S.phase!=='bloqueo';
 function dayAdvance(){if(S.phase!=='mercado'||(S.day||0)>=4)return;resolveBids();S.day=(S.day||0)+1;rotateMk();botsMarket();botsOffers();save()}
 function toThursday(){if(S.phase!=='mercado')return;while((S.day||0)<4)dayAdvance();resolveThursday();botsOffers();save()}
-function toFriday(){if(S.phase==='mercado')toThursday();if(S.phase!=='post')return;resolveBids();(S.offers||[]).forEach(o=>{if(o.st==='pend')o.st='exp'});botsLock();S.parts.forEach(u=>{if(u.q&&u.q.j===S.j&&u.q.draft&&u.q.sent){u.q.picks=JSON.parse(u.q.sent);delete u.q.draft}});S.phase='bloqueo';wall('jornada',`Divendres 19:00: jornada ${S.j} bloquejada. Apostes i porra tancades. Cada jugador queda fixat a l’alineació quan comença el seu partit.`);save()}
+function toFriday(){if(S.phase==='mercado')toThursday();if(S.phase!=='post')return;resolveBids();(S.offers||[]).forEach(o=>{if(o.st==='pend')o.st='exp'});botsLock();S.parts.forEach(u=>{if(u.q&&u.q.j===S.j&&u.q.draft&&u.q.sent){u.q.picks=JSON.parse(u.q.sent);delete u.q.draft}});S.phase='bloqueo';wall('jornada',`Divendres 19:00: jornada ${S.j} bloquejada. Porra tancada. Apostes i alineacions obertes fins que comença cada partit.`);save()}
 /* ---------- ofertes entre participants ---------- */
 function makeOffer(k,pid,amt){if(S.phase==='bloqueo')return'Les ofertes es poden fer de dilluns 10:00 a divendres 19:00.';const o=own(pid);if(o==null)return'És un jugador lliure: puja al mercat.';if(o===k)return'Ja és teu.';
   if(!(amt>0))return'Indica un import.';const c=canTake(k,pid);if(c)return c;S.offers=S.offers||[];const ex=S.offers.find(x=>x.st==='pend'&&x.buyer===k&&x.pid===pid);const avail=free(k)+(ex?ex.amt:0);if(amt>avail+1e-9)return'No tens prou caixa lliure.';
@@ -1470,7 +1471,7 @@ function sobreView(){let body='';{const u=me();
 function vJuego(){if(sub.juego==='sobre')sub.juego='apuestas';const s=sub.juego;const tabs=[['apuestas','Apostes'],['misap','Actives'],['quiniela','Porra']];let body='';const lock=S.phase==='bloqueo';
   if(s==='apuestas'){const st=strength();const n=me().bets.filter(b=>b.j===S.j).length,nF=fixtures(S.j).length;
     body=`<p class="note">${n}/${nF} partits apostats · una aposta per partit · diners ficticis</p>${fixtures(S.j).map((f,i)=>{const mk=markets(f,st);const g=[...new Set(mk.map(m=>m.g))].filter(x=>x!=='1X2');const main=mk.filter(m=>m.g==='1X2');
-      const myb=me().bets.find(b=>b.j===S.j&&b.h===f.h&&b.a===f.a);return`<div class="mcard">${lock?'<span class="mc-lock">TANCAT</span>':''}${myb?`<div class="mc-ok">✓ Apostat: ${esc(myb.label)} · ${M(myb.stake)} M€ a ${String(myb.odds).replace('.',',')}</div>`:''}<div class="mc-h"><div class="mc-t"><span class="c">${crest(f.h)}</span><span>${T[f.h]}</span></div><span class="mc-vs">VS</span><div class="mc-t r"><span>${T[f.a]}</span><span class="c">${crest(f.a)}</span></div></div>
+      const myb=me().bets.find(b=>b.j===S.j&&b.h===f.h&&b.a===f.a);const fl=mlk(f.h,f.a);return`<div class="mcard">${fl?'<span class="mc-lock">TANCAT</span>':''}${myb?`<div class="mc-ok">✓ Apostat: ${esc(myb.label)} · ${M(myb.stake)} M€ a ${String(myb.odds).replace('.',',')}</div>`:''}<div class="mc-h"><div class="mc-t"><span class="c">${crest(f.h)}</span><span>${T[f.h]}</span></div><span class="mc-vs">VS</span><div class="mc-t r"><span>${T[f.a]}</span><span class="c">${crest(f.a)}</span></div></div>
       <div class="mc-1x2">${main.map(m=>odd(f,m)).join('')}</div>
       ${(()=>{const mid='M|'+i;const all=mk.filter(m=>m.g!=='1X2');const hs=all.some(m=>slip.find(b=>b.h===f.h&&b.a===f.a&&b.key===m.key));return`<button class="mc-more ${openM[mid]?'open':''}" data-more="${mid}" aria-expanded="${!!openM[mid]}">${openM[mid]?'Amagar':'Més'} apostes${hs?'<span class="sd" aria-label="amb selecció"></span>':''}<span class="n">${all.length}</span>${ic('chev','ch',2.2)}</button>`})()}
       ${openM['M|'+i]?`<div class="mc-ext">${g.map(x=>{const id=i+'|'+x;const ms=mk.filter(m=>m.g===x);const sel=ms.some(m=>slip.find(b=>b.h===f.h&&b.a===f.a&&b.key===m.key));return`<div class="acc ${openM[id]?'open':''}"><button data-more="${esc(id)}" aria-expanded="${!!openM[id]}">${ic(GICO[x]||'board')}${x}${sel?'<span class="sd" aria-label="amb selecció"></span>':''}<span class="n">${ms.length}</span>${ic('chev','ch',2.2)}</button>${openM[id]?`<div class="ab">${ms.map(m=>odd(f,m,true)).join('')}</div>`:''}</div>`}).join('')}</div>`:''}</div>`}).join('')}`}
@@ -1484,7 +1485,7 @@ function vJuego(){if(sub.juego==='sobre')sub.juego='apuestas';const s=sub.juego;
     ${lock?'':sent?'':`<button class="btn p w" style="margin-top:10px" data-qsave>${ic('ok','',2.2)}${dirty?'Desar canvis':'Enviar porra'}${n<6?` · ${n}/6`:''}</button>`}`}
   return`<div class="v"><div class="seg">${tabs.map(([k,l])=>`<button class="${s===k?'on':''}" data-sub="juego:${k}">${l}</button>`).join('')}</div>${body}</div>`}
 const GICO={'Doble oportunitat':'dbl','Gols del partit':'board','Gols d’un equip':'users','Hàndicap':'trend','Golejadors':'star','Targetes':'card'};
-function odd(f,m,long){const on=slip.find(b=>b.h===f.h&&b.a===f.a&&b.key===m.key);return`<button class="od ${on?'on':''}" ${S.phase==='bloqueo'?'disabled':''} aria-pressed="${!!on}" data-odd='${esc(JSON.stringify({h:f.h,a:f.a,key:m.key,label:m.label,odds:m.odds,g:m.g}))}'><span class="ck">${ic('ok','',3)}</span><small>${long?esc(m.label):m.key==='X'?'Empat':m.key==='1'?'1 · '+T[f.h]:'2 · '+T[f.a]}</small><b>${String(m.odds).replace('.',',')}</b></button>`}
+function odd(f,m,long){const on=slip.find(b=>b.h===f.h&&b.a===f.a&&b.key===m.key);return`<button class="od ${on?'on':''}" ${mlk(f.h,f.a)?'disabled':''} aria-pressed="${!!on}" data-odd='${esc(JSON.stringify({h:f.h,a:f.a,key:m.key,label:m.label,odds:m.odds,g:m.g}))}'><span class="ck">${ic('ok','',3)}</span><small>${long?esc(m.label):m.key==='X'?'Empat':m.key==='1'?'1 · '+T[f.h]:'2 · '+T[f.a]}</small><b>${String(m.odds).replace('.',',')}</b></button>`}
 function confetti(){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='conf';c.style.left=rnd()*100+'vw';c.style.background=['#FFD500','#1B7DB8','#E30613','#fff','#3DDC97'][i%5];c.style.animationDuration=(1.6+rnd()*1.8)+'s';c.style.animationDelay=rnd()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}}
 
 
@@ -1574,7 +1575,7 @@ function slipSheet(){const u=me();const n=u.bets.filter(b=>b.j===S.j).length;con
   ${slip.map((b,i)=>`<div class="sl-it"><div style="min-width:0"><small>${esc(b.match)} · ${esc(b.g||'1X2')}</small><b>${esc(b.label)}</b> <span class="q">${String(b.odds).replace('.',',')}</span></div><input class="f" type="number" inputmode="decimal" step="0.1" min="${R.betMin}" max="${R.betMax}" value="${b.stake}" data-stake="${i}" aria-label="Import"><button class="ib" data-rmslip="${i}" aria-label="Treure">${ic('x','',2.4)}</button></div>`).join('')}
   <div class="sl-sum"><div><small>Import total</small><b id="slTot">${M(tot)} M€</b></div><div><small>Retorn possible</small><b id="slRet" style="color:#3DDC97">${M(ret)} M€</b></div><div><small>Saldo disponible</small><b>${M(free(S.me))} M€</b></div><div><small>Partits apostats</small><b>${n+slip.length}/${fixtures(S.j).length}</b></div></div>
   <p class="sl-lim">Apostes simples · de ${M(R.betMin)} a ${M(R.betMax)} M€ · quota màxima ${R.oddsCap} · diners ficticis</p>
-  <button class="btn p w" data-place ${S.phase==='bloqueo'?'disabled':''}>${ic('ticket','',2)}Confirmar ${slip.length} aposta${slip.length>1?'s':''} · <span id="slBtn">${M(tot)}</span> M€</button>`)}
+  <button class="btn p w" data-place ${slip.every(b=>mlk(b.h,b.a))?'disabled':''}>${ic('ticket','',2)}Confirmar ${slip.length} aposta${slip.length>1?'s':''} · <span id="slBtn">${M(tot)}</span> M€</button>`)}
 function slipBar(){if(tab!=='juego'||sub.juego!=='apuestas'||!slip.length)return'';const ret=slip.reduce((a,b)=>a+b.stake*b.odds,0);
   return`<div class="slipbar"><div class="sbi"><b>${slip.length} selecci${slip.length>1?'ons':'ó'}</b> · quota ${slip.map(b=>String(b.odds).replace('.',',')).join(' · ')}<br>Import ${M(slip.reduce((a,b)=>a+b.stake,0))} M€ · retorn ${M(ret)} M€</div><button class="btn p" data-slip>${ic('ticket','',2)}Revisar</button></div>`}
 
@@ -2058,7 +2059,7 @@ function reglP(){const I=ITEMS;const q=(DRW.st.rq||'').toLowerCase();
    ['Clàusules',`Clàusula = ${R.clauseX} vegades el que es va pagar, mai menys de ${R.clauseX} vegades el preu actual. Es pot pujar pagant. Un jugador lliure del mercat del dia també es pot clausular pagant ${R.clauseX} vegades el seu preu (els diners van a la banca). 1 clàusula pagada i 1 rebuda per participant i jornada, fins dijous a les 19:00. ${R.prot} dies de protecció després de cada fitxatge.`],
    ['Blindatges',`${Math.round(R.shieldPct*100)} % del preu, 7 dies, un jugador alhora.`],
    ['Power-ups','PWR0'],
-   ['Apostes fictícies',`Només apostes senzilles, marge del ${Math.round(R.margin*100)} %, quota màxima ${R.oddsCap}, de ${M(R.betMin)} a ${M(R.betMax)} M€ i una aposta per partit. Es tanquen divendres a les 19:00. Si un partit s’ajorna, l’aposta s’anul·la i es retorna.`],
+   ['Apostes fictícies',`Només apostes senzilles, marge del ${Math.round(R.margin*100)} %, quota màxima ${R.oddsCap}, de ${M(R.betMin)} a ${M(R.betMax)} M€ i una aposta per partit. Pots apostar fins que comença cada partit. Si un partit s’ajorna, l’aposta s’anul·la i es retorna.`],
    ['Porra',`Gratis. Qui encerti els 6 resultats s’emporta el pot (${M(R.qBase)} M€ d’inici, +${M(R.qStep)} M€ per jornada sense ple, fins a ${M(R.qCap)} M€). Un partit ajornat compta com a encert.`],
    ['Sobres',`Tres tipus: de jugador (${M(R.sobreP.of)} M€), de porter (${M(R.sobreP.gk)} M€) i de míster (${M(R.sobreP.mr)} M€). Fins a 3 de cada tipus per jornada, amb forat a la plantilla per a aquella posició. Probabilitats: baix 35 %, mitjà 40 %, alt 20 %, TOP 5 %. Si d’un nivell no queden jugadors lliures, aquest percentatge es reparteix entre els altres.`],
    ['Calendari i terminis','TIMELINE'],
@@ -2261,7 +2262,7 @@ function act(e){if(editLu&&e.target.closest('[data-drag]'))return;const t=e.targ
   if(ds.raisenow){err=raiseClause(S.me,+ds.raisenow,ds.amtv!=null?+ds.amtv:parseFloat(($('#craise').value||'').replace(',','.')));if(!err){ok='Clàusula pujada';closeSheet()}}
   if(ds.raisego){err=raiseClause(S.me,+ds.raisego,ds.amtv!=null?+ds.amtv:parseFloat($('#amt').value));if(!err){ok='Clàusula pujada';closeSheet()}}
   if(ds.cancel){S.bids=S.bids.filter(b=>!(b.k===S.me&&b.pid===+ds.cancel));S.list.forEach(l=>l.bids=l.bids.filter(b=>!(b.k===S.me&&l.pid===+ds.cancel)));ok='Puja retirada'}
-  if(ds.odd){const o=JSON.parse(ds.odd);const i=slip.findIndex(b=>b.h===o.h&&b.a===o.a&&b.key===o.key);if(i>=0)slip.splice(i,1);else if(me().bets.some(b=>b.j===S.j&&b.h===o.h&&b.a===o.a)){err='Ja has apostat en aquest partit. Només una aposta per partit.'}else{const k2=slip.findIndex(b=>b.h===o.h&&b.a===o.a);const nb={...o,stake:5,match:T[o.h]+' – '+T[o.a]};if(k2>=0)slip[k2]={...nb,stake:slip[k2].stake};else slip.push(nb)}snd.tap()}
+  if(ds.odd){const o=JSON.parse(ds.odd);const i=slip.findIndex(b=>b.h===o.h&&b.a===o.a&&b.key===o.key);if(i>=0)slip.splice(i,1);else if(mlk(o.h,o.a)){err='Aquest partit ja ha començat.'}else if(me().bets.some(b=>b.j===S.j&&b.h===o.h&&b.a===o.a)){err='Ja has apostat en aquest partit. Només una aposta per partit.'}else{const k2=slip.findIndex(b=>b.h===o.h&&b.a===o.a);const nb={...o,stake:5,match:T[o.h]+' – '+T[o.a]};if(k2>=0)slip[k2]={...nb,stake:slip[k2].stake};else slip.push(nb)}snd.tap()}
   if(ds.newoffer!==undefined){snd.tap();return newOfferSheet()}
   if(ds.offer){const v=numIn('#ofamt');err=makeOffer(S.me,+ds.offer,v);if(!err){ok='Oferta enviada';closeSheet()}}
   if(ds.ofa){const[a,id]=ds.ofa.split(':');const oid=+id;if(a==='wd'){const of=S.offers.find(x=>x.id===oid);if(of&&of.buyer===S.me&&of.st==='pend'){of.st='exp';ok='Oferta retirada'}}else{const v=a==='cnt'?numIn('#ofc'+oid):null;err=offerAct(S.me,oid,a,v);if(!err){ok=a==='acc'?'Traspàs fet!':a==='rej'?'Oferta rebutjada':'Contraoferta enviada';if(a==='acc')snd.coin()}}}
@@ -2688,7 +2689,7 @@ input.f,select.f{border-radius:10px!important;border:1px solid #29455D!important
 .acc.open>button .ch{transform:rotate(180deg)}
 .acc .ab{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 12px 12px;animation:accIn .2s var(--e-sel)}
 @keyframes accIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.mc-lock{position:absolute;top:10px;right:12px;font:800 10px Inter,sans-serif;color:#A9BDCE;background:#29455D;border-radius:4px;padding:2px 6px;z-index:1}
+.mc-lock{position:absolute!important;top:3px!important;right:auto!important;left:50%!important;transform:translateX(-50%)!important;margin:0!important;font:800 10px Inter,sans-serif;color:#A9BDCE;background:#29455D;border-radius:4px;padding:2px 6px;z-index:1}
 .slipbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:460px;z-index:25;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:12px;background:linear-gradient(135deg,#193449,#112638);border:1px solid #54B8EE;box-shadow:0 8px 20px #000a;animation:sbIn .22s ease-out}
 .slipbar .sbi{flex:1;min-width:0;font:500 12px Inter,sans-serif;color:#A9BDCE;line-height:1.3}
 .slipbar .sbi b{color:#F2F6FA;font:700 15px 'Barlow Condensed',sans-serif}
