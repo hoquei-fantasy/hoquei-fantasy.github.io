@@ -153,6 +153,7 @@ button:active{transform:scale(.97);transition:transform 90ms ease-out}
 /* ===== Mode edició d'alineació ===== */
 .edl.on{background:#3DDC97;box-shadow:inset 0 -4px 0 #23a873,0 2px 0 #0004}
 .rink.edit{outline:2px dashed #FFD500aa;outline-offset:-6px}
+.plkb{position:absolute;left:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:#0A1A28;border:1.5px solid #A9BDCE;color:#F2F6FA;display:grid;place-items:center;z-index:3;pointer-events:none}.plkb svg{width:12px;height:12px}.bi{position:relative}.bi.lkd{opacity:.55;cursor:not-allowed}.rink.edit .slot:has(.plkb) .chipw{animation:none}.rink.edit .slot:has(.plkb) .chipw::after{display:none}
 .rink.edit .slot .chipw{animation:wig .9s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.17s)}
 @keyframes wig{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
 .rink.edit .slot button{touch-action:none;cursor:grab}
@@ -783,7 +784,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.4.7';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.4.8';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -969,6 +970,14 @@ function playJ(j){const st=strength();const fx=fixtures(j);const stats={};const 
       const dg=gf-ga;for(const q of BYT[t].filter(q=>P[q].mr)){if(r.acta?rnd()<P[q].app:P[q].app>=.5){if(r.acta)r.played[q]=1;stats[q]={pts:rp+(dg>=5?3:dg<=-5?-3:0),g:0,y:0,b:0,r:0,est:!r.acta,t,conc:null,mr:1}}}}
     res.push(r)}
   return{res,stats}}
+let SKEW=null;async function syncClk(){try{const t0=Date.now();const {data,error}=await SBC.rpc('hf_now');const t1=Date.now();if(!error&&data){const v=new Date(data).getTime();if(v)SKEW=v-(t0+t1)/2}}catch(e){}}
+const srvNow=()=>Date.now()+(SKEW||0);
+function koOf(t){const k=S.kt&&S.kt[S.j];if(!k)return 0;const m=k.find(x=>x[0]===t||x[1]===t);if(!m)return Infinity;return m[2]||0}
+function plk(pid){if(pid==null)return false;if(S.ended)return true;if(S.phase!=='bloqueo')return false;if(!SHARED||SKEW==null)return true;return srvNow()>=koOf(P[pid].t)}
+const luPart=()=>S.phase==='bloqueo'&&!S.ended&&SHARED&&SKEW!=null&&!!(S.kt&&S.kt[S.j]);
+const luAll=u=>S.phase==='bloqueo'&&!sqIds(u).some(q=>!plk(q));
+const LKB='<span class="plkb" aria-label="Partit començat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
+const lkB=pid=>luPart()&&plk(pid)?LKB:'';
 function LIVE(){return SHARED&&S&&S.live&&S.live.j===S.j&&S.phase==='bloqueo'?S.live:null}
 function liveScore(u){const L=LIVE();if(!L)return null;const st=L.st||{};const pv=q=>(st[q]||{}).pts||0;const it=u.items||{};const mult=it.cap3&&it.cap3.j===S.j?3:2;let s=0;for(const q of starters(u)){s+=q===u.cap?pv(q)*mult:pv(q)}const mq=mrOf(u);if(mq!=null)s+=pv(mq);return Math.max(0,s)}
 function closeJornada(){const j=S.j;const LV=SHARED&&S.live&&S.live.j===j&&S.live.fin?S.live:null;const{res,stats}=LV?{res:LV.res,stats:LV.st}:playJ(j);
@@ -1065,7 +1074,7 @@ function rotateMk(){const prev=(S.mk&&S.mk.ids)||[];const fr=P.filter(p=>own(p.i
 const inMk=pid=>!!(S.mk&&S.mk.ids.includes(+pid))&&S.phase!=='bloqueo';
 function dayAdvance(){if(S.phase!=='mercado'||(S.day||0)>=4)return;resolveBids();S.day=(S.day||0)+1;rotateMk();botsMarket();botsOffers();save()}
 function toThursday(){if(S.phase!=='mercado')return;while((S.day||0)<4)dayAdvance();resolveThursday();botsOffers();save()}
-function toFriday(){if(S.phase==='mercado')toThursday();if(S.phase!=='post')return;resolveBids();(S.offers||[]).forEach(o=>{if(o.st==='pend')o.st='exp'});botsLock();S.parts.forEach(u=>{if(u.q&&u.q.j===S.j&&u.q.draft&&u.q.sent){u.q.picks=JSON.parse(u.q.sent);delete u.q.draft}});S.phase='bloqueo';wall('jornada',`Divendres 19:00: jornada ${S.j} bloquejada. Alineacions, apostes i porra tancades.`);save()}
+function toFriday(){if(S.phase==='mercado')toThursday();if(S.phase!=='post')return;resolveBids();(S.offers||[]).forEach(o=>{if(o.st==='pend')o.st='exp'});botsLock();S.parts.forEach(u=>{if(u.q&&u.q.j===S.j&&u.q.draft&&u.q.sent){u.q.picks=JSON.parse(u.q.sent);delete u.q.draft}});S.phase='bloqueo';wall('jornada',`Divendres 19:00: jornada ${S.j} bloquejada. Apostes i porra tancades. Cada jugador queda fixat a l’alineació quan comença el seu partit.`);save()}
 /* ---------- ofertes entre participants ---------- */
 function makeOffer(k,pid,amt){if(S.phase==='bloqueo')return'Les ofertes es poden fer de dilluns 10:00 a divendres 19:00.';const o=own(pid);if(o==null)return'És un jugador lliure: puja al mercat.';if(o===k)return'Ja és teu.';
   if(!(amt>0))return'Indica un import.';const c=canTake(k,pid);if(c)return c;S.offers=S.offers||[];const ex=S.offers.find(x=>x.st==='pend'&&x.buyer===k&&x.pid===pid);const avail=free(k)+(ex?ex.amt:0);if(amt>avail+1e-9)return'No tens prou caixa lliure.';
@@ -1093,21 +1102,21 @@ function setTab(t){const ch=t!==tab;memScroll();tab=t;editLu=false;if(ch){const 
 
 
 /* ---------- arrossegar alineació ---------- */
-function luMove(pid,dst){const u=me();if(S.phase==='bloqueo'||P[pid].mr)return false;const lu=u.lu;const isGk=P[pid].gk;
+function luMove(pid,dst){const u=me();if(plk(pid)||P[pid].mr)return false;const lu=u.lu;const isGk=P[pid].gk;
   const src=lu.gk===pid?'gk':lu.of.indexOf(pid)>=0?lu.of.indexOf(pid):null;
   if(dst==='bench'){if(src==null)return false;if(src==='gk')lu.gk=null;else lu.of[src]=null;if(u.cap===pid)u.cap=null;return true}
   if((dst==='gk')!==isGk)return false;if(src===dst)return false;
-  const prev=dst==='gk'?lu.gk:lu.of[dst];
+  const prev=dst==='gk'?lu.gk:lu.of[dst];if(plk(prev))return false;
   if(dst==='gk')lu.gk=pid;else lu.of[dst]=pid;
   if(src!=null){if(src==='gk')lu.gk=prev;else lu.of[src]=prev}
   else if(prev!=null&&u.cap===prev)u.cap=pid;
   if(u.cap==null&&starters(u).length)u.cap=pid;
   return true}
 (function(){let st=null;
-  const okFor=(pid,el)=>{const d=el.dataset.drop;if(d==='bench')return st.fromRink;return !P[pid].mr&&(d==='gk')===!!P[pid].gk};
+  const okFor=(pid,el)=>{const d=el.dataset.drop;if(d==='bench')return st.fromRink;const oc=el.querySelector('[data-drag]');if(oc&&+oc.dataset.drag!==pid&&plk(+oc.dataset.drag))return false;return !P[pid].mr&&(d==='gk')===!!P[pid].gk};
   const clear=()=>document.querySelectorAll('.can,.over,.no').forEach(e=>e.classList.remove('can','over','no'));
   document.addEventListener('pointerdown',e=>{if(!editLu||e.button>0)return;const b=e.target.closest('[data-drag]');if(!b)return;
-    const pid=+b.dataset.drag;st={pid,b,x:e.clientX,y:e.clientY,on:false,fromRink:!!b.closest('.rink'),id:e.pointerId};});
+    const pid=+b.dataset.drag;if(plk(pid)){toast('El seu partit ja ha començat');return}st={pid,b,x:e.clientX,y:e.clientY,on:false,fromRink:!!b.closest('.rink'),id:e.pointerId};});
   document.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;
     if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<6)return;st.on=true;
       const pk=st.b.querySelector('.pk');const g=document.createElement('div');g.className='ghost';g.innerHTML=avatar(st.pid,pk?pk.offsetWidth:70);document.body.appendChild(g);st.g=g;st.w=g.offsetWidth;st.h=g.offsetHeight;
@@ -1290,8 +1299,8 @@ function sbAfter(){const u=me();if(tab!=='equipo'||!u)return;const cur={cash:u.c
   if(prev.rank!==cur.rank){const a=document.querySelector('[data-ar]');a&&a.classList.add('go')}}
 const tickClose=()=>{const e=document.getElementById('sbClose');if(e&&S&&S.me!=null)e.innerHTML=fmtClose();const j2=document.getElementById('jsCd');if(j2&&S&&S.me!=null){const v=fmtCloseHM();if(v&&j2.innerHTML!==v)j2.innerHTML=v}};setInterval(tickClose,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeSheet()});
 const TACT='<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="14" cy="6" r="3.2"/><circle cx="6" cy="21" r="3.2"/><circle cx="22" cy="21" r="3.2"/><path d="M12.3 8.8 7.7 18.2M15.7 8.8l4.6 9.4M9.2 21h9.6"/></svg>';
-function lineupSheet(){const u=me();const lock=S.phase==='bloqueo';const row=(i,pid,lab)=>`<button class="lrow" data-slot="${i}" ${lock?'disabled':''}>${pid!=null?avatar(pid,38):'<span class="ph">+</span>'}<span><b>${pid!=null?esc(P[pid].name):'Buit'}</b><small>${lab}${pid!=null?' · '+T[P[pid].t]:''}${pid!=null&&u.cap===pid?' · capità':''}</small></span></button>`;
-  sheet(`<div class="sh-h"><h2>Alineació</h2><button class="ib x" data-close>✕</button></div><p class="note">${lock?'L’alineació està tancada fins dilluns a les 10:00.':'Toca una posició per canviar-hi el jugador.'}</p>${row('gk',u.lu.gk,'Porter')}${u.lu.of.map((q,i)=>row(i,q,'Jugador '+(i+1))).join('')}`)}
+function lineupSheet(){const u=me();const lock=luAll(u);const row=(i,pid,lab)=>`<button class="lrow" data-slot="${i}" ${lock||plk(pid)?'disabled':''}>${pid!=null?avatar(pid,38):'<span class="ph">+</span>'}<span><b>${pid!=null?esc(P[pid].name):'Buit'}</b><small>${lab}${pid!=null?' · '+T[P[pid].t]:''}${pid!=null&&u.cap===pid?' · capità':''}</small></span></button>`;
+  sheet(`<div class="sh-h"><h2>Alineació</h2><button class="ib x" data-close>✕</button></div><p class="note">${lock?'L’alineació està tancada fins dilluns a les 10:00.':luPart()?'Els jugadors amb candau ja han començat el partit i no es poden moure.':'Toca una posició per canviar-hi el jugador.'}</p>${row('gk',u.lu.gk,'Porter')}${u.lu.of.map((q,i)=>row(i,q,'Jugador '+(i+1))).join('')}`)}
 
 const TABS=['equipo','mercado','juego','liga','muro'];let navLast=null;
 function navSync(){const bs=document.querySelectorAll('nav.bot button');bs.forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');if(on&&navLast&&navLast!==tab){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
@@ -1334,28 +1343,28 @@ function prow(pid,right){const p=P[pid];const bye=byeOf(S.j)===p.t;return`<butto
 
 /* ---------- Equipo ---------- */
 function vEquipo(){const u=me();const rank=S.parts.map((x,k)=>[x.total,k]).sort((a,b)=>b[0]-a[0]).findIndex(x=>x[1]===S.me)+1;const lu=u.lu;const bye=byeOf(S.j);
-  const last=LIVE()?LIVE().st:(S.stats[S.j-1]||{});const lock=S.phase==='bloqueo';
+  const last=LIVE()?LIVE().st:(S.stats[S.j-1]||{});const lock=luAll(u);
   const slot=(pid,x,y,i,n)=>{if(pid==null)return`<div class="slot ${landed==='s'+i?'land':''}" data-drop="${i}" style="left:${x}%;top:${y}%;--i:${n}"><button data-slot="${i}" ${lock?'disabled':''}><div class="chip empty">+</div></button><div class="lb">${i==='gk'?'Porter':'Jugador'}</div></div>`;
     const p=P[pid];const w=p.t===bye?'<span class="wn">DESCANSA</span>':'';const lp=last[pid];
-    return`<div class="slot ${landed===pid?'land':''} ${swapA&&swapA.in===pid?'okr':''}" data-slot="${pid}" data-drop="${i}" style="left:${x}%;top:${y}%;--i:${n}"><button data-player="${pid}" data-drag="${pid}"><div class="chipw">${avatar(pid,84,'',true)}${capBadges(u,pid)}${NOTE(pid)}</div></button><div class="lb" style="--lc:${LVC[lvl(pid)]}">${esc(p.name)}</div>${w}</div>`};
+    return`<div class="slot ${landed===pid?'land':''} ${swapA&&swapA.in===pid?'okr':''}" data-slot="${pid}" data-drop="${i}" style="left:${x}%;top:${y}%;--i:${n}"><button data-player="${pid}" data-drag="${pid}"><div class="chipw">${avatar(pid,84,'',true)}${capBadges(u,pid)}${NOTE(pid)}${lkB(pid)}</div></button><div class="lb" style="--lc:${LVC[lvl(pid)]}">${esc(p.name)}</div>${w}</div>`};
   const warns=starters(u).filter(q=>P[q].t===bye).map(q=>P[q].sh);const empty=(lu.gk==null?1:0)+lu.of.filter(x=>x==null).length;
   const bench=sqIds(u).filter(q=>!starters(u).includes(q)&&!P[q].mr);const mq=mrOf(u);
   return`<div class="v">
   ${pushBanner()}${scoreboard(u)}${S.ended?'':teamAlerts(u)}<button class="edl ${editLu?'on':''}" data-lineup ${lock?'disabled':''}>${editLu?'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5l5 5L22 8.5"/></svg>':TACT}<i></i>${lock?'Alineació tancada':editLu?'Fet':'Editar alineació'}</button>${editLu?`<div class="ed-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V4.5a1.5 1.5 0 0 1 3 0V11M15 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6.5 7S5.5 17 4.5 14.5l-1-2.5a1.5 1.5 0 0 1 2.7-1.2L9 14"/></svg>Arrossega els jugadors entre la pista i la banqueta</div>`:''}
   <div class="rink ${rinkEnter?'enter':''} ${editLu?'edit':''}"><div class="rk rk-tx"></div><div class="rk rk-lt"></div><div class="rk rk-edge"></div>${LOGO('rk-wm')}<svg class="lines" viewBox="0 0 300 345" preserveAspectRatio="none"><g fill="none" stroke="#ffffff33" stroke-width="2"><path d="M8 0V297a40 40 0 0 0 40 40H252a40 40 0 0 0 40-40V0"/><line x1="8" y1="148" x2="114" y2="148"/><line x1="186" y1="148" x2="292" y2="148"/><circle cx="150" cy="148" r="36"/><path d="M110 337v-46h80v46" /><path d="M128 337A22 20 0 0 1 172 337" stroke="#E3061377"/></g></svg>
    ${slot(lu.of[0],24,16.5,0,0)}${slot(lu.of[1],76,16.5,1,1)}${slot(lu.of[2],24,52.5,2,2)}${slot(lu.of[3],76,52.5,3,3)}${slot(lu.gk,50,77.5,'gk',4)}</div>
-  <div class="mrslot"><div class="mrh">${WHI}MÍSTER</div>${mq!=null?`<button class="mrc" data-player="${mq}" style="--lc:${LVC[lvl(mq)]}"><span class="avw">${avatar(mq,58)}${NOTE(mq,1)}</span><div class="nm"><b>${esc(P[mq].name)}</b><small>${stl(mq)}</small><span class="avr">${avl(mq)}</span><em>${nMr(u)>1?'Titular · només puntua aquest':'Puntua sol cada jornada que surt a l’acta'}</em></div><div class="bv"><b>${M(price(mq))}<u>M€</u></b></div></button>${sqIds(u).filter(q=>P[q].mr&&q!==mq).map(q=>`<div class="mr2">${bcard(q)}<button class="btn" data-mrset="${q}" ${S.phase==='bloqueo'?'disabled':''}>Fer titular</button></div>`).join('')}`:`<button class="mrc emp" data-gomr><span class="mph">+</span><div class="nm"><b>Sense míster</b><small>Toca per fitxar-ne un al mercat</small></div></button>`}</div>
-  ${editLu?`<div class="bnk" data-drop="bench"><div class="bnk-h">Banqueta <small>arrossega aquí per treure’l de la pista</small></div><div class="bnk-l">${bench.length?bench.map(q=>`<button class="bi ${landed===q?'land':''}" data-drag="${q}">${avatar(q,58)}<span>${esc(P[q].sh)}</span></button>`).join(''):'<div class="empty">Sense suplents</div>'}</div></div>`:''}
+  <div class="mrslot"><div class="mrh">${WHI}MÍSTER</div>${mq!=null?`<button class="mrc" data-player="${mq}" style="--lc:${LVC[lvl(mq)]}"><span class="avw">${avatar(mq,58)}${NOTE(mq,1)}</span><div class="nm"><b>${esc(P[mq].name)}</b><small>${stl(mq)}</small><span class="avr">${avl(mq)}</span><em>${nMr(u)>1?'Titular · només puntua aquest':'Puntua sol cada jornada que surt a l’acta'}</em></div><div class="bv"><b>${M(price(mq))}<u>M€</u></b></div></button>${sqIds(u).filter(q=>P[q].mr&&q!==mq).map(q=>`<div class="mr2">${bcard(q)}<button class="btn" data-mrset="${q}" ${plk(q)||plk(mq)?'disabled':''}>Fer titular</button></div>`).join('')}`:`<button class="mrc emp" data-gomr><span class="mph">+</span><div class="nm"><b>Sense míster</b><small>Toca per fitxar-ne un al mercat</small></div></button>`}</div>
+  ${editLu?`<div class="bnk" data-drop="bench"><div class="bnk-h">Banqueta <small>arrossega aquí per treure’l de la pista</small></div><div class="bnk-l">${bench.length?bench.map(q=>`<button class="bi ${landed===q?'land':''} ${plk(q)?'lkd':''}" data-drag="${q}">${avatar(q,58)}${lkB(q)}<span>${esc(P[q].sh)}</span></button>`).join(''):'<div class="empty">Sense suplents</div>'}</div></div>`:''}
   ${editLu?'':`<div class="bh"><span class="bh-t">${BENCHI}BANQUETA</span><span class="ccw"><span class="cc ${nOf(u)>8?'over':''}"><span class="ccl">jugadors</span><span class="ccs">jug.</span> <b>${nOf(u)}/8</b></span><span class="cc ${nGk(u)>2?'over':''}"><span class="ccl">porters</span><span class="ccs">port.</span> <b>${nGk(u)}/2</b></span><span class="cc"><span class="ccl">míster</span><span class="ccs">míst.</span> <b>${nMr(u)}/2</b></span></span></div>
 
   <div class="bl">${bench.length?bench.map(q=>bcard(q)).join(''):'<div class="card"><div class="empty">Sense suplents. Fitxa al mercat o obre un sobre.</div></div>'}</div>`}
   ${(()=>{const lu_=starters(u);const vt=lu_.reduce((a,q)=>a+price(q),0),vb=sqVal(u)-vt;return`<div class="pval"><div><small>Valor de la plantilla</small><b>${M(sqVal(u))}<u>M€</u></b></div><div class="pv2"><span>Titulars <b>${M(vt)}</b></span><span>Banqueta <b>${M(vb)}</b></span></div></div>`})()}
   ${u.shield&&now()<u.shield.until?`<p class="note">Blindat: ${esc(P[u.shield.pid].name)} fins dilluns de la J${Math.round(u.shield.until/7)}.</p>`:''}
   ${LIVE()?`<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px"><div><small class="mut">J${S.j} en joc · provisional</small><div style="font-size:1.5em;font-weight:800">${liveScore(u)} pts</div></div><small class="mut" style="text-align:right">Es sumen dilluns<br>a les 10:00</small></div>`:''}<div class="sec">Propera jornada <small>J${S.j}</small></div><div class="card">${fixtures(S.j).map(f=>`<div class="res"><span>${T[f.h]}</span><span class="sc">vs</span><span>${T[f.a]}</span></div>`).join('')}<p class="note">Descansa: ${T[bye]}</p></div></div>`}
-function slotSheet(i){const u=me();const lock=S.phase==='bloqueo';const cur=i==='gk'?u.lu.gk:u.lu.of[i];const gk=i==='gk';
-  const cands=sqIds(u).filter(q=>(gk?P[q].gk:isOf(P[q]))&&q!==cur&&!(gk?false:u.lu.of.includes(q)));
+function slotSheet(i){const u=me();const cur=i==='gk'?u.lu.gk:u.lu.of[i];const lock=plk(cur);const gk=i==='gk';
+  const cands=sqIds(u).filter(q=>(gk?P[q].gk:isOf(P[q]))&&q!==cur&&!(gk?false:u.lu.of.includes(q))&&!plk(q));
   sheet(`<div class="sh-h"><h2>${gk?'Porter':'Jugador'}</h2><button class="ib x" data-close>✕</button></div>
-   ${cur!=null?`${prow(cur,`<div class="pr">${u.cap===cur?'<span class="tag">Capitán</span>':''}</div>`)}<div class="acts"><div class="two"><button class="btn p" data-capt="${cur}" ${lock?'disabled':''}>Fer capità</button><button class="btn" data-bench="${i}" ${lock?'disabled':''}>A la banqueta</button></div></div>`:''}
+   ${cur!=null?`${prow(cur,`<div class="pr">${u.cap===cur?'<span class="tag">Capitán</span>':''}</div>`)}<div class="acts"><div class="two"><button class="btn p" data-capt="${cur}" ${lock||plk(u.cap)?'disabled':''}>Fer capità</button><button class="btn" data-bench="${i}" ${lock?'disabled':''}>A la banqueta</button></div></div>`:''}
    <div class="sec">Posar-hi en lloc seu</div><div class="card">${cands.length?cands.map(q=>prow(q,`<div class="pr"><button class="btn b" data-put="${i}:${q}" ${lock?'disabled':''}>Alinear</button></div>`)).join(''):'<div class="empty">No tens cap altre '+(gk?'porter':'jugador')+' a la banqueta.</div>'}</div>`)}
 
 /* ---------- Mercado ---------- */
@@ -1421,14 +1430,14 @@ function mineActs(pid){const u=me(),p=P[pid],d=u.sq[pid];const lock=S.phase==='b
   const slotOf=u.lu.gk===pid?'gk':u.lu.of.indexOf(pid);const bench=sqIds(u).filter(q=>!st.includes(q)&&POS(P[q])===POS(p));
   const ab=S.j-(S.seen[pid]||0)>4;const lk=d.lockJ&&S.j<d.lockJ;const listed=S.list.find(l=>l.pid===pid);
   const sh=(u.shield&&u.shield.pid===pid&&now()<u.shield.until)||itemOn(u,'prot');const it=u.items||{};const prot=now()<d.prot;
-  const swb=(dp)=>`<button class="swb" data-put="${dp}" ${lock?'disabled':''}>${PI.swap}Canviar</button>`;
+  const ll=plk(pid);const swb=(dp)=>`<button class="swb" data-put="${dp}" ${ll?'disabled':''}>${PI.swap}Canviar</button>`;
   let h='';if(p.mr)h=`<div><div class="psec">Míster <span class="pchip g">Automàtic</span></div><div class="pact"><p class="note" style="margin:0">No ocupa lloc a la pista. Suma els seus punts cada jornada que surti a l’acta. No pot ser capità.</p></div></div>`;else{h=`<div><div class="psec">Alineació <span class="pchip ${isSt?(isCap?'y':'g'):''}">${isSt?(isCap?'Titular · capità':'Titular'):'Banqueta'}</span></div><div class="pact">`;
-  if(lock)h+=`<p class="note" style="margin:0">Bloquejada fins dilluns a les 10:00.</p>`;
-  if(isSt){h+=`<div class="two2"><button class="pbt y" data-capt="${pid}" ${lock||isCap?'disabled':''}>${PI.crown}${isCap?'Ja és capità':'Fer capità'}</button><button class="pbt" data-bench="${slotOf}" ${lock?'disabled':''}>${PI.bench}A la banqueta</button></div>`;
-    if(bench.length)h+=`<p class="note" style="margin:4px 0 0">Canviar per un suplent:</p><div class="bl">${bench.map(q=>sheetRow(q,swb(`${slotOf}:${q}`))).join('')}</div>`}
+  if(ll)h+=`<p class="note" style="margin:0">${luPart()?'El seu partit ja ha començat: no es pot moure.':'Bloquejada fins dilluns a les 10:00.'}</p>`;
+  if(isSt){h+=`<div class="two2"><button class="pbt y" data-capt="${pid}" ${ll||isCap||plk(u.cap)?'disabled':''}>${PI.crown}${isCap?'Ja és capità':'Fer capità'}</button><button class="pbt" data-bench="${slotOf}" ${ll?'disabled':''}>${PI.bench}A la banqueta</button></div>`;
+    if(bench.length)h+=`<p class="note" style="margin:4px 0 0">Canviar per un suplent:</p><div class="bl">${bench.filter(q=>!plk(q)).map(q=>sheetRow(q,swb(`${slotOf}:${q}`))).join('')}</div>`}
   else{const empty=p.gk?(u.lu.gk==null?'gk':null):(u.lu.of.indexOf(null)>=0?u.lu.of.indexOf(null):null);
-    if(empty!=null)h+=`<button class="pbt y" data-put="${empty}:${pid}" ${lock?'disabled':''}>${PI.swap}Alinear (hi ha un forat lliure)</button>`;
-    const sts=p.gk?[u.lu.gk].filter(x=>x!=null):u.lu.of.filter(x=>x!=null);
+    if(empty!=null)h+=`<button class="pbt y" data-put="${empty}:${pid}" ${ll?'disabled':''}>${PI.swap}Alinear (hi ha un forat lliure)</button>`;
+    const sts=(p.gk?[u.lu.gk].filter(x=>x!=null):u.lu.of.filter(x=>x!=null)).filter(q=>!plk(q));
     if(sts.length)h+=`<p class="note" style="margin:4px 0 0">Entrar en lloc de:</p><div class="bl">${sts.map(q=>sheetRow(q,swb(`${u.lu.gk===q?'gk':u.lu.of.indexOf(q)}:${pid}`))).join('')}</div>`}
   h+=`</div></div>`}
   if(isCap){const c3=it.cap3&&it.cap3.j===S.j,sg=it.seguro&&it.seguro.j===S.j;const I3=ITEMS.find(x=>x.id==='cap3'),IS=ITEMS.find(x=>x.id==='seguro');const n3=u.cap3n||0;const LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -2036,7 +2045,7 @@ function reglP(){const I=ITEMS;const q=(DRW.st.rq||'').toLowerCase();
    ['Participants i equips','Cada participant té un equip fantasy amb un nom i un escut que pot personalitzar. Tot es juga amb diners ficticis.'],
    ['Composició de plantilles',`Lot inicial de 6 jugadors de pista (2 d’or, 2 de plata i 2 de bronze), 1 porter (no TOP) i 1 míster i ${M(R.start)} M€.`],
    ['Límits de jugadors i porters',`Màxim 8 jugadors de pista, 2 porters i 2 místers (només puntua el titular), i ${R.maxTeam} jugadors del mateix equip real (el míster no compta).`],
-   ['Alineacions','1 porter i 4 jugadors. Els suplents no puntuen i no hi ha canvis automàtics. Es tanquen divendres a les 19:00.'],
+   ['Alineacions','1 porter i 4 jugadors. Els suplents no puntuen i no hi ha canvis automàtics. Pots canviar-la fins que comença el partit de cada jugador; llavors queda fixat, també el capità.'],
    ['Capitania','El capità suma el doble (també si resta). Capità ×3: el triple. Assegurança: si el capità no juga, la capitania passa al titular amb més punts.'],
    ['Sistema de puntuació','TABLES'],
    ['Economia',`Ingrés de jornada: ${M(R.inc)} M€ fixos més ${M(R.ppt)} M€ per cada punt que facis. Premis de jornada: ${R.prize.map(M).join(', ')} M€ als tres primers (empats repartits).`],
@@ -2229,15 +2238,16 @@ async function sobreAnim(ty='of'){const r=openSobre(S.me,ty);if(r[0])return toas
 function act(e){if(editLu&&e.target.closest('[data-drag]'))return;const t=e.target.closest('button,[data-part],[data-player]');if(!t||S.me==null)return;const ds=t.dataset;if(!Object.keys(ds).length)return;
   if(t.disabled)return;if(ds.cf===undefined&&CONFK.some(x=>ds[x]!==undefined)&&!(ds.item==='sobre')){if(confirmOp(ds))return}
   if(ECONK.some(x=>ds[x]!==undefined)){if(Date.now()-lastEcon<700)return;lastEcon=Date.now();t.classList.add('busy');setTimeout(()=>t.classList.remove('busy'),700)}
-  if(ds.tab){if(ds.tab===tab&&t.closest('nav.bot')){window.scrollTo({top:0,behavior:'smooth'});return}return setTab(ds.tab)}if(ds.mrset!==undefined){if(S.phase==='bloqueo'){toast('Alineació tancada fins dilluns');return}const u=me();u.lu.mr=+ds.mrset;save();toast('Nou míster titular');return render()}if(ds.gomr!==undefined){sub.mercado='libres';mSrc='lliures';mf={...mf,pos:'mr'};mfN=60;return setTab('mercado')}if(ds.sub){const[a,b]=ds.sub.split(':');memScroll();sub[a]=b;snd.tap();render();return restScroll()}
+  if(ds.tab){if(ds.tab===tab&&t.closest('nav.bot')){window.scrollTo({top:0,behavior:'smooth'});return}return setTab(ds.tab)}if(ds.mrset!==undefined){const u=me();if(plk(u.lu.mr)||plk(+ds.mrset)){toast(luAll(u)?'Alineació tancada fins dilluns':'El partit del míster ja ha començat');return}u.lu.mr=+ds.mrset;save();toast('Nou míster titular');return render()}if(ds.gomr!==undefined){sub.mercado='libres';mSrc='lliures';mf={...mf,pos:'mr'};mfN=60;return setTab('mercado')}if(ds.sub){const[a,b]=ds.sub.split(':');memScroll();sub[a]=b;snd.tap();render();return restScroll()}
   if(ds.close!==undefined)return closeSheet();if(ds.cineend!==undefined){cineEnd();render();if(S.me!=null&&me().newCrest){delete me().newCrest;save();FIRSTCREST=true;setTimeout(()=>drwOpenDirect('pers'),250);return}evAfter();return}if(ds.cinefitxa){const q=+ds.cinefitxa;cineEnd();render();return playerSheet(q)}if(ds.fullclose!==undefined){$('#full').classList.remove('on','epic');return render()}
   if(ds.player){snd.tap();return playerSheet(+ds.player)}if(ds.part){snd.tap();return drwOpenDirect('perfil',+ds.part)}
-  if(ds.lineup!==undefined){if(S.phase==='bloqueo')return;editLu=!editLu;snd.tap();rinkEnter=false;if(!editLu)landed=null;render();if(editLu){const r=$('.rink');r&&r.scrollIntoView({behavior:'smooth',block:'center'})}return}
+  if(ds.lineup!==undefined){if(luAll(me()))return;editLu=!editLu;snd.tap();rinkEnter=false;if(!editLu)landed=null;render();if(editLu){const r=$('.rink');r&&r.scrollIntoView({behavior:'smooth',block:'center'})}return}
   if(ds.slot){snd.tap();return slotSheet(ds.slot==='gk'?'gk':+ds.slot)}
   const u=me();let err=null,ok=null;
-  if(ds.capt){u.cap=+ds.capt;FX.cap=+ds.capt;snd.cap();save();closeSheet();render();toast('Capità: '+P[ds.capt].sh);return}
+  if(ds.capt){if(plk(u.cap)||plk(+ds.capt)){toast(plk(u.cap)?'El teu capità ja ha jugat: la capitania queda fixada':'Aquest jugador ja ha jugat');return}u.cap=+ds.capt;FX.cap=+ds.capt;snd.cap();save();closeSheet();render();toast('Capità: '+P[ds.capt].sh);return}
+  if(ds.bench&&plk(ds.bench==='gk'?u.lu.gk:u.lu.of[+ds.bench])){toast('El seu partit ja ha començat');return}
   if(ds.bench){if(ds.bench==='gk')u.lu.gk=null;else u.lu.of[+ds.bench]=null;if(!starters(u).includes(u.cap))u.cap=null;closeSheet();ok='A la banqueta'}
-  if(ds.put){const[i,q]=ds.put.split(':');const prev=i==='gk'?u.lu.gk:u.lu.of[+i];u.lu.of=u.lu.of.map(x=>x===+q?null:x);if(u.lu.gk===+q)u.lu.gk=null;if(i==='gk')u.lu.gk=+q;else u.lu.of[+i]=+q;if(u.cap==null||u.cap===prev)u.cap=+q;swapA={in:+q,out:prev};closeSheet();ok='Alineat '+P[q].sh}
+  if(ds.put){const[i,q]=ds.put.split(':');const prev=i==='gk'?u.lu.gk:u.lu.of[+i];if(plk(+q)||plk(prev)){toast('El seu partit ja ha començat');return}u.lu.of=u.lu.of.map(x=>x===+q?null:x);if(u.lu.gk===+q)u.lu.gk=null;if(i==='gk')u.lu.gk=+q;else u.lu.of[+i]=+q;if(u.cap==null||u.cap===prev)u.cap=+q;swapA={in:+q,out:prev};closeSheet();ok='Alineat '+P[q].sh}
   if(ds.bid){const v=ds.amtv!=null?+ds.amtv:parseFloat(($('#amt').value||'').replace(',','.'));err=bid(S.me,+ds.bid,v);if(!err){ok='Puja de '+M(v)+' M€ enviada';closeSheet()}}
   if(ds.lbid){const v=ds.amtv!=null?+ds.amtv:parseFloat(($('#amt').value||'').replace(',','.'));err=bidList(S.me,+ds.lbid,v);if(!err){ok='Puja enviada';closeSheet()}}
   if(ds.buy){err=buyDirect(S.me,+ds.buy);if(!err){snd.coin();ok='Fitxat!';closeSheet()}}
@@ -2520,6 +2530,7 @@ async function boot(){
     if(!row){newLeague();S.me=null;rotateMk();const body=JSON.parse(JSON.stringify({...S,me:null}));const {error}=await SBC.from('league').insert({id:LID,data:body,rev:1});if(error){row=await pullShared(true)}else REV=1}
     try{const lm=JSON.parse(localStorage.getItem(LMK)||'null');if(lm&&lm.me!=null&&S.parts[lm.me])S.me=lm.me}catch(_){}
     if(!S.lv)computeLevels();if(S.day==null)S.day=0;if(!S.offers)S.offers=[];if(!S.mk&&S.phase!=='bloqueo'){rotateMk();save()}render();
+    syncClk().then(()=>{if(S&&S.phase==='bloqueo')render()});setInterval(syncClk,300000);
     SBC.channel('lg').on('postgres_changes',{event:'*',schema:'public',table:'league',filter:'id=eq.'+LID},p=>{if(p.new&&p.new.data)adoptShared(p.new.data,p.new.rev)}).subscribe();
     setInterval(()=>{pullShared().catch(()=>{})},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullShared().then(clockTick).catch(()=>{})});
     clockTick();setInterval(clockTick,30000)}
