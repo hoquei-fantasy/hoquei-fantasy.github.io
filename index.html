@@ -784,7 +784,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.5.0';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.5.1';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -3387,9 +3387,7 @@ header.top .logo{flex:none}
 (function(){if(!("serviceWorker"in navigator)||location.protocol==="file:")return;
  var shown=false;
  function busy(){try{return (typeof PUSHING!=="undefined"&&PUSHING)||(typeof PUSHT!=="undefined"&&PUSHT&&false)||(document.getElementById("ov")||{}).classList&&document.getElementById("ov").classList.contains("on")}catch(e){return false}}
- function banner(reg){if(shown)return;shown=true;var b=document.createElement("button");b.textContent="Nova versió disponible · Toca per actualitzar";
-  b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:99999;padding:10px 16px;border-radius:12px;border:0;background:#FFD500;color:#0A1A28;font:700 14px Inter,sans-serif;box-shadow:0 6px 18px #0009";
-  b.onclick=function(){var go=function(){if(busy())return setTimeout(go,400);if(reg.waiting)reg.waiting.postMessage("skipWaiting");else location.reload()};go()};document.body.appendChild(b)}
+ function banner(reg){if(shown)return;shown=true;var go=function(){var ae=document.activeElement;if(busy()||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))return setTimeout(go,1500);if(reg.waiting)reg.waiting.postMessage("skipWaiting")};go()}
  var reloading=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(reloading)return;reloading=true;location.reload()});
  addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(reg){
    if(reg.waiting&&navigator.serviceWorker.controller){reg.waiting.postMessage("skipWaiting");return}
