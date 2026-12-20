@@ -784,7 +784,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.5.3';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.5.4';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -977,7 +977,7 @@ function plk(pid){if(pid==null)return false;if(S.ended)return true;if(S.phase!==
 const luPart=()=>S.phase==='bloqueo'&&!S.ended&&SHARED&&SKEW!=null&&!!(S.kt&&S.kt[S.j]);
 const luAll=u=>S.phase==='bloqueo'&&!sqIds(u).some(q=>!plk(q));
 const LKB='<span class="plkb" aria-label="Partit començat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
-function mlk(h,a){if(S.phase!=='bloqueo')return false;if(S.ended||!SHARED||SKEW==null)return true;const k=S.kt&&S.kt[S.j];const m=k&&k.find(x=>x[0]===h&&x[1]===a);return !m||!m[2]||srvNow()>=m[2]}
+function mlk(h,a){if(S.phase!=='bloqueo')return false;if(S.live&&S.live.j===S.j&&(S.live.res||[]).some(r=>r.h===h&&r.a===a&&(r.x!=null||r.post)))return true;if(S.ended||!SHARED||SKEW==null)return true;const k=S.kt&&S.kt[S.j];const m=k&&k.find(x=>x[0]===h&&x[1]===a);return !m||!m[2]||srvNow()>=m[2]}
 function koTs(j,h,a){const k=S.kt&&S.kt[j];const m=k&&k.find(x=>x[0]===h&&x[1]===a);return m&&m[2]||null}
 function koH(j,h,a){const t=koTs(j,h,a);if(!t)return'';const o={timeZone:'Europe/Madrid'};const d=new Date(t);const dw=['dg.','dl.','dt.','dc.','dj.','dv.','ds.'][['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(new Intl.DateTimeFormat('en-US',{...o,weekday:'short'}).format(d))];
   const dm=new Intl.DateTimeFormat('ca-ES',{...o,day:'2-digit',month:'2-digit'}).format(d);const hm=new Intl.DateTimeFormat('ca-ES',{...o,hour:'2-digit',minute:'2-digit',hour12:false}).format(d);return`<span class="ko"><b>${hm}</b><small>${dw} ${dm}</small></span>`}
@@ -1004,7 +1004,7 @@ function closeJornada(){const j=S.j;const LV=SHARED&&S.live&&S.live.j===j&&S.liv
   S.parts.forEach((u,uk)=>u.bets.filter(b=>b.j===j&&b.res==null).forEach(b=>{const r=res.find(r=>r.h===b.h&&r.a===b.a);const ok=resolveBet(b.key,r);
     if(ok==null){b.res='void';u.cash+=b.stake;tx(uk,b.stake,'dev','Aposta anul·lada (retorn)')}else if(ok){b.res='won';u.cash+=b.stake*b.odds;tx(uk,b.stake*b.odds,'apr','Aposta guanyada: '+b.label,null,{net:b.stake*b.odds-b.stake});wall('apuesta',`${u.name} guanya ${M(b.stake*b.odds)} M€: «${b.label}» a ${String(b.odds).replace('.',',')}.`)}else b.res='lost'}));
   // quiniela
-  const outc=res.map(r=>r.post?null:(r.x>r.y?0:r.x===r.y?1:2));const qp=u=>!u.q||u.q.j!==j?null:!u.q.draft?u.q.picks:u.q.sent?JSON.parse(u.q.sent):null;const qw=S.parts.filter(u=>{const pk=qp(u);return pk&&pk.every((p,i)=>outc[i]==null||p===outc[i])});
+  const outc=fixtures(j).map(f=>{const r=res.find(r=>r.h===f.h&&r.a===f.a);return !r||r.post?null:(r.x>r.y?0:r.x===r.y?1:2)});const qp=u=>!u.q||u.q.j!==j?null:!u.q.draft?u.q.picks:u.q.sent?JSON.parse(u.q.sent):null;const qw=S.parts.filter(u=>{const pk=qp(u);return pk&&pk.every((p,i)=>outc[i]==null||p===outc[i])});
   if(qw.length){const v=S.qpot/qw.length;qw.forEach(u=>{u.cash+=v;tx(S.parts.indexOf(u),v,'por',`Porra de la J${j}`);u.qwon=j});wall('quiniela',`Ple a la porra! ${qw.map(u=>u.name).join(', ')} ${qw.length>1?'es reparteixen':'s’endú'} ${M(S.qpot)} M€.`);S.qpot=R.qBase}else S.qpot=Math.min(R.qCap,S.qpot+R.qStep);
   // income, prices
   const val0=S.parts.map(sqVal);S.parts.forEach((u,k)=>{const pp=R.ppt*Math.max(0,sc[k]||0),v=R.inc+pp;u.cash+=v;tx(k,v,'ing',`Ingrés de jornada (${M(R.inc)} fix + ${M(pp)} pels punts)`)});
