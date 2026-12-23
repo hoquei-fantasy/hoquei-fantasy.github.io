@@ -784,7 +784,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='toast on'+(bad?' bad':'');(bad?snd.bad:snd.ok)();clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2300)}
 function tx(k,amt,cat,desc,pid=null,extra={}){const u=S.parts[k];if(!u||!amt)return;u.tx=u.tx||[];u.tx.unshift({j:S.j,d:S.day||0,ph:S.phase,amt:Math.round(amt*100)/100,cat,desc,pid,bal:Math.round(u.cash*100)/100,t:Date.now(),...extra});if(u.tx.length>400)u.tx.length=400}
 const phash=p=>{let h=2166136261;for(const c of 'hf26:'+p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16)};
-const APPV='1.5.4';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
+const APPV='1.5.5';const SB_URL='https://znalnsqubmoswbgpxybj.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuYWxuc3F1Ym1vc3diZ3B4eWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTc1ODgsImV4cCI6MjExMjU3MzU4OH0.XBRK7qycvqMSok1D5IozlXSSnl8MnZjOhQKOXJy3Tys',LID='horta26';
 const SHARED=/^https:/.test(SB_URL)&&/netlify\.app$|github\.io$|pages\.dev$|^localhost$|^127\./.test(location.hostname)&&!/[?&]solo\b/.test(location.search);
 let SBC=null,REV=0,PUSHT=null,PUSHING=false,PUSHAGAIN=false,PEND=false;
 const LMK='hf_me_'+LID;
@@ -1076,8 +1076,8 @@ function rotateMk(){const prev=(S.mk&&S.mk.ids)||[];const fr=P.filter(p=>own(p.i
   for(const[ps,n]of[[0,10],[1,5],[2,5]]){const nw=fr.filter(p=>POS(p)===ps&&!prev.includes(p.id)).map(p=>p.id),old=fr.filter(p=>POS(p)===ps&&prev.includes(p.id)).map(p=>p.id);let c=0;while(c<n&&(nw.length||old.length)){const src=nw.length?nw:old;const tiers=[0,1,2,3].map(l=>src.filter(q=>lvl(q)===l));const w=R.mkW.map((x,i)=>tiers[i].length?x:0);let r=rnd()*w.reduce((a,b)=>a+b,0),t=0;while(r>w[t]){r-=w[t];t++}const q=tiers[t][Math.floor(rnd()*tiers[t].length)];src.splice(src.indexOf(q),1);ids.push(q);c++}}
   S.mk={ids,prev,j:S.j,d:S.day||0}}
 const inMk=pid=>!!(S.mk&&S.mk.ids.includes(+pid))&&S.phase!=='bloqueo';
-function dayAdvance(){if(S.phase!=='mercado'||(S.day||0)>=4)return;resolveBids();S.day=(S.day||0)+1;rotateMk();botsMarket();botsOffers();save()}
-function toThursday(){if(S.phase!=='mercado')return;while((S.day||0)<4)dayAdvance();resolveThursday();botsOffers();save()}
+function dayAdvance(fin){const d0=S.day||0;if(S.phase!=='mercado'||(fin&&d0>=4))return;resolveBids();S.day=fin?d0+1:(d0>=4?4:Math.min(3,d0+1));if(S.wk)S.wk.rot=(S.wk.rot||0)+1;rotateMk();botsMarket();botsOffers();save()}
+function toThursday(){if(S.phase!=='mercado')return;while((S.day||0)<4)dayAdvance(1);resolveThursday();botsOffers();save()}
 function toFriday(){if(S.phase==='mercado')toThursday();if(S.phase!=='post')return;resolveBids();(S.offers||[]).forEach(o=>{if(o.st==='pend')o.st='exp'});botsLock();S.parts.forEach(u=>{if(u.q&&u.q.j===S.j&&u.q.draft&&u.q.sent){u.q.picks=JSON.parse(u.q.sent);delete u.q.draft}});S.phase='bloqueo';wall('jornada',`Divendres 19:00: jornada ${S.j} bloquejada. Porra tancada. Apostes i alineacions obertes fins que comença cada partit.`);save()}
 /* ---------- ofertes entre participants ---------- */
 function makeOffer(k,pid,amt){if(S.phase==='bloqueo')return'Les ofertes es poden fer de dilluns 10:00 a divendres 19:00.';const o=own(pid);if(o==null)return'És un jugador lliure: puja al mercat.';if(o===k)return'Ja és teu.';
@@ -1198,7 +1198,7 @@ const myBid=pid=>!!(S&&S.bids&&S.bids.some(b=>b.pid===pid&&b.k===S.me));
 const isHot=pid=>!!(S&&S.bids&&S.bids.some(b=>b.pid===pid));
 const GAVEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 13-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>';
 function bidTag(pid){return isHot(pid)?'<span class="avl hot">'+GAVEL+' EN PUJA</span>':''}
-function mkHead(){if(S.phase==='bloqueo')return`<div class="mkh">${ic('lock','',2)}<div><b>Mercat tancat</b><small>Dilluns a les 10:00 sortiran 10 jugadors nous.</small></div></div>`;const d=S.day||0;let fins=DAYF[d],last=d>=4,tU=0;if(SHARED&&S.wk){const now=Date.now(),x=new Date(now);x.setHours(19,0,0,0);if(x.getTime()<=now)x.setDate(x.getDate()+1);while(x.getTime()<S.wk.lock&&!(x.getDay()>=1&&x.getDay()<=4))x.setDate(x.getDate()+1);let t=x.getTime();if(t>=S.wk.lock){t=S.wk.lock;last=true}else last=false;tU=t;const td=new Date(t),tn=new Date(now);fins=td.toDateString()===tn.toDateString()?'avui':['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'][td.getDay()]}return tU?`<div class="mkt${last?' lst':''}"><div class="mkt-l">${last?'EL MERCAT TANCA EN':'NOUS JUGADORS EN'}</div><div class="mkt-c cdn" data-until="${tU}">${cdTxt(tU)}</div></div>`:`<div class="mkh">${ic('cal','',2)}<div><b>Jugadors lliures</b><small>Fins ${fins} a les 19:00</small></div></div>`}
+function mkHead(){if(S.phase==='bloqueo')return`<div class="mkh">${ic('lock','',2)}<div><b>Mercat tancat</b><small>Dilluns a les 10:00 sortiran 10 jugadors nous.</small></div></div>`;const d=S.day||0;let fins=DAYF[d],last=d>=4,tU=0;if(SHARED&&S.wk){const now=Date.now(),x=new Date(now);x.setHours(19,0,0,0);if(x.getTime()<=now)x.setDate(x.getDate()+1);let t=x.getTime();if(t>=S.wk.lock){t=S.wk.lock;last=true}else last=false;tU=t;const td=new Date(t),tn=new Date(now);fins=td.toDateString()===tn.toDateString()?'avui':['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'][td.getDay()]}return tU?`<div class="mkt${last?' lst':''}"><div class="mkt-l">${last?'EL MERCAT TANCA EN':'NOUS JUGADORS EN'}</div><div class="mkt-c cdn" data-until="${tU}">${cdTxt(tU)}</div></div>`:`<div class="mkh">${ic('cal','',2)}<div><b>Jugadors lliures</b><small>Fins ${fins} a les 19:00</small></div></div>`}
 
 /* ---------- avisos d'alineació ---------- */
 let awOpen=false,awPrev=null;
@@ -1244,7 +1244,8 @@ function offerBox(pid){const mine=(S.offers||[]).find(x=>x.st==='pend'&&x.buyer=
     <p class="note" style="margin:0">L’import queda reservat mentre l’oferta estigui oberta.</p></div></div>`}
 
 /* ---------- mercat: vendes de participants i negociacions unificades ---------- */
-const until=()=>S.phase==='bloqueo'?'dilluns a les 10:00':DAYF[S.day||0]+' a les 19:00';
+function nextRotTxt(){const now=Date.now(),x=new Date(now);x.setHours(19,0,0,0);if(x.getTime()<=now)x.setDate(x.getDate()+1);return x.toDateString()===new Date(now).toDateString()?'avui':['diumenge','dilluns','dimarts','dimecres','dijous','divendres','dissabte'][x.getDay()]}
+const until=()=>S.phase==='bloqueo'?'dilluns a les 10:00':(SHARED&&S.wk?nextRotTxt():DAYF[S.day||0])+' a les 19:00';
 function negItems(){const it=[];const me_=S.me;
   S.bids.filter(b=>b.k===me_).forEach(b=>it.push({k:'a',ty:'PUJA · MERCAT',pid:b.pid,amt:b.amt,sub:`Puja a cegues per un jugador de la banca`,st:['OBERTA','b'],time:`Es resol ${until()}`,act:`<button class="btn" data-player="${b.pid}">Canviar</button><button class="btn" data-cancel="${b.pid}">Retirar</button>`}));
   S.list.forEach(l=>{const mb=l.bids.find(b=>b.k===me_);if(mb)it.push({k:'a',ty:'PUJA · EN VENDA',pid:l.pid,amt:mb.amt,sub:`Ven ${esc(S.parts[l.seller].name)} · mínim ${M(l.min)} M€`,st:['OBERTA','b'],time:`Es resol ${until()}`,act:`<button class="btn" data-player="${l.pid}">Canviar</button><button class="btn" data-cancel="${l.pid}">Retirar</button>`});
@@ -1278,7 +1279,7 @@ const JIC={
  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
  play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21 15.5 6"/><path d="M15.5 6c1-1.4 3-1.4 3.6-.2.5 1-.4 2-1.6 2"/><circle cx="7" cy="7" r="2.3" fill="currentColor" stroke="none"/></svg>'};
 function jState(){const d=new Date().getDay();
-  if(S.phase==='mercado')return(S.day||0)===0&&S.j>10?['pub',`Punts de la J${S.j-1} publicats`,'Mercat nou dl. a les 19:00']:['mkt','Mercat obert',`Nous jugadors ${DAYS[S.day||0]} a les 19:00`];
+  if(S.phase==='mercado')return(S.day||0)===0&&S.j>10?['pub',`Punts de la J${S.j-1} publicats`,'Mercat nou dl. a les 19:00']:['mkt','Mercat obert',`Nous jugadors ${SHARED&&S.wk?nextRotTxt():DAYS[S.day||0]} a les 19:00`];
   if(S.phase==='post')return['res','Clàusules tancades','Puges fins dv. 19:00'];
   return (d===6||d===0)?['play','Jornada en joc','Punts dl. 10:00']:['lock','Alineació tancada','Obre dl. 10:00']}
 const NJ=26;function fmtCloseHM(){const ms=toClose();if(ms==null)return null;const t=Math.max(0,Math.floor(ms/1000)),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),sg=t%60,p=v=>String(v).padStart(2,'0');return d>0?`${d}<u>d</u> ${h}<u>h</u>`:h>0?`${h}<u>h</u> ${p(m)}<u>m</u>`:`${p(m)}<u>m</u> ${p(sg)}<u>s</u>`}
@@ -1892,11 +1893,14 @@ function drwRefresh(){if(DRW.on&&DRW.pan){const P_=$('#drwP');const y=P_.scrollT
 function drwOpenDirect(name,arg){if(typeof closeSheet==='function')closeSheet();DRW.st={};const d=drwEl();if(!DRW.on){DRW.on=true;d.classList.add('on');$('#drwM').innerHTML=menuHTML();try{history.pushState({hfd:1},'')}catch(_){}}drwPanel(name,arg,false);DRW.direct=true;try{history.pushState({hfd:2},'')}catch(_){}if(name==='guia'&&typeof arg==='number')setTimeout(()=>{const el=$('#gch'+arg);if(el){el.open=true;el.scrollIntoView({block:'start'})}guiaCalc()},280)}
 function drwBack(){const d=$('#drw');DRW.pan=null;d.classList.remove('pan');$('#drwM').innerHTML=menuHTML()}
 let EXITT=null;
-function weekFrom(t){const d=new Date(t);const f=new Date(d);f.setHours(19,0,0,0);f.setDate(d.getDate()+((5-d.getDay()+7)%7));if(f.getTime()<=t)f.setDate(f.getDate()+7);return{start:t,lock:f.getTime()}}
+function weekFrom(t){const d=new Date(t);const f=new Date(d);f.setHours(19,0,0,0);f.setDate(d.getDate()+((5-d.getDay()+7)%7));if(f.getTime()<=t)f.setDate(f.getDate()+7);let lock=f.getTime();
+  const k=S&&S.kt&&S.kt[S.j];const ko=k?Math.min(...k.map(x=>x[2]).filter(Boolean)):Infinity;if(isFinite(ko)){const g=new Date(ko);g.setHours(19,0,0,0);g.setDate(g.getDate()-((g.getDay()-5+7)%7));if(g.getTime()>ko)g.setDate(g.getDate()-7);if(g.getTime()>lock)lock=g.getTime()}
+  return{start:t,lock,rot:0}}
 function clockTick(){if(SHARED&&SBC&&S&&!S.ended&&S.phase==='bloqueo'&&S.live&&S.live.j===S.j&&S.live.fin&&!CINE.on){playPublish();render();return}if(!SHARED||!SBC||!S||!S.wk||S.ended||S.phase==='bloqueo')return;const now=Date.now(),w=S.wk;let ch=fixMk();
   if(now>=w.lock){toFriday();ch=true}else{let n=0;const d=new Date(w.start);d.setHours(19,0,0,0);if(d.getTime()<=w.start)d.setDate(d.getDate()+1);
-    while(d.getTime()<=now&&d.getTime()<w.lock){const wd=d.getDay();if(wd>=1&&wd<=4)n++;d.setDate(d.getDate()+1)}
-    while((S.day||0)<Math.min(4,(w.d0||0)+n)&&S.phase==='mercado'){dayAdvance();ch=true}
+    const th0=new Date(w.lock);th0.setDate(th0.getDate()-1);th0.setHours(19,0,0,0);
+    while(d.getTime()<=now&&d.getTime()<th0.getTime()){n++;d.setDate(d.getDate()+1)}
+    if(w.rot==null)w.rot=Math.max(0,(S.day||0)-(w.d0||0));let g=0;while((w.rot||0)<n&&S.phase==='mercado'&&g++<60){dayAdvance();ch=true}
     const th=new Date(w.lock);th.setDate(th.getDate()-1);th.setHours(19,0,0,0);if(now>=th.getTime()&&th.getTime()>w.start&&S.phase==='mercado'){toThursday();ch=true}}
   if(ch){save();render()}}
 const SWT=['equipo','mercado','juego','liga','muro'];let SW=null;
